@@ -65,7 +65,7 @@ button{font:inherit;color:inherit}
 .board.hit .flip i{background:var(--brand);background-image:none}
 
 /* camera */
-.stage{grid-area:stage;position:relative;min-width:0;min-height:0;background:#17191c;border:8px solid #303337;border-radius:4px;box-shadow:0 6px 18px rgba(0,0,0,.18)}
+.stage{grid-area:stage;position:relative;overflow:hidden;min-width:0;min-height:0;background:#17191c;border:8px solid #303337;border-radius:4px;box-shadow:0 6px 18px rgba(0,0,0,.18)}
 canvas{display:block;touch-action:none;cursor:crosshair}
 .cam{position:absolute;top:8px;left:10px;font-family:var(--f-vfd);font-size:18px;color:#f4f4f4;text-shadow:0 1px 2px #000;display:flex;align-items:center;gap:6px;pointer-events:none}
 .rec{width:9px;height:9px;border-radius:50%;background:#ff3326;display:inline-block;animation:blink 1.2s steps(2,start) infinite}
@@ -142,6 +142,41 @@ canvas{display:block;touch-action:none;cursor:crosshair}
   .tape{display:none}
 }
 
+/* back office */
+.office{grid-area:pos;display:flex;flex-direction:column;gap:9px;background:#c4c7c1;border:1px solid #a9aca5;border-radius:4px;padding:10px 12px;min-height:0;overflow-y:auto;box-shadow:inset 0 1px 0 #d9dbd6}
+.ohead{display:flex;justify-content:space-between;align-items:baseline;gap:8px}
+.ohead b{font-weight:800;font-size:22px;text-transform:uppercase;line-height:1}
+.ohead span{font-family:var(--f-type);font-size:12px;color:#3d4045}
+.ostats{display:grid;grid-template-columns:1fr 1fr;gap:5px}
+.ostat{background:var(--paper);padding:3px 8px 4px;display:flex;flex-direction:column}
+.ostat span{font-size:11px;font-weight:600;letter-spacing:.1em;text-transform:uppercase;color:var(--ink-2)}
+.ostat b{font-weight:800;font-size:19px;line-height:1.1;font-variant-numeric:tabular-nums}
+.ostat b.stars{color:#b07d00;letter-spacing:.04em}
+.otabs{display:flex;gap:4px}
+.otab{flex:1;padding:5px 0 4px;border:1px solid #8f928b;border-bottom-width:3px;border-radius:4px;background:#d9dbd6;font-weight:600;font-size:14px;text-transform:uppercase;letter-spacing:.04em;cursor:pointer}
+.otab[aria-selected="true"]{background:var(--paper);border-color:#55595f}
+.tabp{display:flex;flex-direction:column;gap:8px}
+.bkeys{display:grid;grid-template-columns:1fr 1fr;gap:6px}
+.bkeys .key{min-width:0;padding:5px 8px 4px}
+.bkeys .key b{font-size:15px}
+.bkeys .key small{font-size:10.5px}
+.chips{display:flex;flex-wrap:wrap;gap:4px}
+.chip{display:flex;align-items:center;gap:5px;padding:3px 7px;border:1px solid #8f928b;border-radius:3px;background:var(--key);font-family:var(--f-type);font-size:11.5px;cursor:pointer}
+.chip i,.sw{width:10px;height:10px;display:inline-block;border-radius:2px;flex:none}
+.chip[aria-pressed="true"]{background:var(--ink);color:#fff;border-color:var(--ink)}
+.cards{display:flex;flex-direction:column;gap:5px}
+.card{background:var(--paper);padding:7px 9px;display:flex;gap:8px;align-items:center;justify-content:space-between}
+.card b{font-weight:600;font-size:15px;display:flex;align-items:center;gap:6px}
+.card p{margin:2px 0 0;font-family:var(--f-type);font-size:11.5px;line-height:1.35;color:#3d4045}
+.owned{font-family:var(--f-type);font-size:11px;font-weight:700;color:var(--safety);white-space:nowrap}
+.buy{white-space:nowrap}
+.key:disabled{opacity:.55;cursor:default}
+.ocost{background:var(--paper);font-family:var(--f-type);font-size:12px;padding:6px 9px;display:flex;flex-direction:column;gap:1px}
+.ocost div{display:flex;justify-content:space-between;gap:8px}
+#oHint{margin:0;font-family:var(--f-type);font-size:12px;line-height:1.4;color:#33363a}
+#shiftBtn{width:100%;position:sticky;bottom:0;z-index:2;box-shadow:0 -8px 10px #c4c7c1}
+.savenote{margin:10px 0 0;font-size:12px;color:#666}
+
 /* paper sheets */
 .sheet-wrap{position:fixed;inset:0;display:flex;align-items:center;justify-content:center;padding:20px max(16px,env(safe-area-inset-left,0px));background:rgba(28,30,33,.5);z-index:20}
 .memo,.report{position:relative;width:100%;max-width:470px;max-height:100%;overflow-y:auto;background:var(--paper);color:#222;font-family:var(--f-type);font-size:14.5px;line-height:1.5;padding:30px 30px 24px;box-shadow:0 14px 40px rgba(0,0,0,.35);transform:rotate(-.7deg)}
@@ -183,6 +218,9 @@ canvas{display:block;touch-action:none;cursor:crosshair}
   .key b{font-size:14px}
   .key small{font-size:10.5px}
   .keys{display:grid;grid-template-columns:repeat(3,1fr);width:100%}
+  .bkeys{grid-template-columns:repeat(3,1fr)}
+  .app{grid-template-rows:auto minmax(220px,1fr) auto}
+  .office,.pos{padding:8px;max-height:46dvh;overflow-y:auto}
   .tag input{width:110px}
   .tag b{font-size:26px}
   .side{margin-left:0}
@@ -205,14 +243,14 @@ canvas{display:block;touch-action:none;cursor:crosshair}
     <div class="sign"><b>DOORBUSTER</b><small>Store #0417 · Route 9</small></div>
     <div class="vfd" role="status" aria-live="off">
       <div class="vline"><span id="clock">4:20 AM</span><span id="phase">DOORS 5:00</span></div>
-      <div class="vline"><span>CASH</span><span id="cash">$1,500</span></div>
+      <div class="vline"><span id="cashLbl">CASH</span><span id="cash">$3,000</span></div>
     </div>
     <div class="board" id="board">
       <div class="bh">SAFETY FIRST</div>
       <div class="bb">
         <span class="bl">Shoppers<br>trampled today</span>
         <span class="flip" id="flip" aria-label="Shoppers trampled"><i>0</i><i>0</i><i>0</i></span>
-        <span class="bl lim">Fire marshal<br>closes at 100</span>
+        <span class="bl lim" id="limitLbl">Fire marshal<br>closes at 100</span>
       </div>
     </div>
   </header>
@@ -224,10 +262,10 @@ canvas{display:block;touch-action:none;cursor:crosshair}
   </div>
 
   <aside class="tape" aria-label="Register tape">
-    <div class="th"><b>DOORBUSTER #0417</b><span>BLACK FRIDAY 11/27/26</span></div>
+    <div class="th"><b>DOORBUSTER #0417</b><span id="tDate">BLACK FRIDAY 11/27/26</span></div>
     <div class="tt">
       <div><span>SALES</span><span id="tSales">$0.00</span></div>
-      <div><span>SPENT</span><span id="tSpent">$0.00</span></div>
+      <div><span>COSTS</span><span id="tSpent">$0.00</span></div>
       <div class="big"><span>PROFIT</span><span id="tProfit">$0.00</span></div>
       <div><span>CUSTOMERS</span><span id="tServed">0</span></div>
       <div><span>IN STORE</span><span id="tInside">0</span></div>
@@ -249,9 +287,10 @@ canvas{display:block;touch-action:none;cursor:crosshair}
       <span class="tl2">Everything</span>
       <b id="discLbl">50% OFF</b>
       <input type="range" id="disc" min="20" max="90" step="5" value="50">
-      <span class="tn" id="discNote">More off, more people. Over 65% off loses money.</span>
+      <span class="tn" id="discNote">Small markdowns: fewer people, and many walk out. Over 65% off loses money.</span>
     </label>
     <div class="side">
+      <button class="key" id="calmBtn" hidden><b>PA: calm down</b><small>everyone slows for 12 s</small></button>
       <button class="key red" id="openBtn"><b>Open doors</b><small>don't wait for 5:00</small></button>
       <div class="minikeys">
         <button class="key mini" id="pauseBtn">Pause</button>
@@ -261,20 +300,58 @@ canvas{display:block;touch-action:none;cursor:crosshair}
     </div>
     <p id="hint"></p>
   </footer>
+
+  <section class="office" id="office" hidden aria-label="Back office">
+    <div class="ohead"><b id="oYear">Year 1</b><span id="oDate">Black Friday</span></div>
+    <div class="ostats">
+      <div class="ostat"><span>Bank</span><b id="oBank">$0</b></div>
+      <div class="ostat"><span>Corporate target</span><b id="oTarget">$0</b></div>
+      <div class="ostat"><span>Reputation</span><b id="oRep" class="stars">-</b></div>
+      <div class="ostat"><span>Strikes</span><b id="oStrikes">-</b></div>
+    </div>
+    <div class="otabs" role="tablist">
+      <button class="otab" data-tab="build" role="tab">Build</button>
+      <button class="otab" data-tab="up" role="tab">Upgrades</button>
+      <button class="otab" data-tab="prod" role="tab">Products</button>
+    </div>
+    <div class="tabp" id="tab-build">
+      <div class="bkeys" role="group" aria-label="Build tools">
+        <button class="key" data-btool="move"><b>Move</b><small>drag anything</small></button>
+        <button class="key" data-btool="shelf"><b>Long shelf</b><small>$3,000</small></button>
+        <button class="key" data-btool="short"><b>Short shelf</b><small>$1,800</small></button>
+        <button class="key" data-btool="pallet"><b>Pallet</b><small>$1,200</small></button>
+        <button class="key" data-btool="reg"><b>Register</b><small>$4,000</small></button>
+        <button class="key" data-btool="cashier"><b>Cashier</b><small>$250 a shift</small></button>
+        <button class="key" data-btool="paint"><b>Change product</b><small>click a shelf</small></button>
+        <button class="key" data-btool="rail"><b>Queue rail</b><small>$8 a section</small></button>
+        <button class="key" data-btool="line"><b>Straight rail</b><small>drag a line</small></button>
+        <button class="key" data-btool="guard"><b>Guard post</b><small>$300 a shift</small></button>
+        <button class="key" data-btool="bulldoze"><b>Bulldoze</b><small>half back</small></button>
+        <button class="key undo" id="undoBtn2" disabled><b>Undo</b><small>Ctrl+Z</small></button>
+      </div>
+      <div class="chips" id="catChips"></div>
+      <button class="key mini" id="rotBtn">Shelves run up and down (R)</button>
+      <p id="oHint"></p>
+    </div>
+    <div class="tabp" id="tab-up" hidden><div class="cards" id="upList"></div></div>
+    <div class="tabp" id="tab-prod" hidden><div class="cards" id="prodList"></div></div>
+    <div class="ocost" id="oCost"></div>
+    <button class="key red" id="shiftBtn"><b>Start Black Friday</b><small>wages are paid when you start</small></button>
+  </section>
 </div>
 
 <div class="sheet-wrap" id="ovTitle">
   <article class="memo">
     <h1>MEMO</h1>
     <div class="mh">
-      <div><b>TO:</b>Night crew, store #0417</div>
+      <div><b>TO:</b>Store manager, #0417</div>
       <div><b>FROM:</b>District office</div>
-      <div><b>RE:</b>Black Friday</div>
+      <div><b>RE:</b>Your Black Friday plan</div>
     </div>
-    <p>Doors open at 5:00 AM. People have been in the lot since midnight and more keep coming.</p>
-    <p>We only got 36 TVs. Before you open, drag the three TV pallets wherever you want them. Last year we put them by the front doors. Don't do that again.</p>
-    <p>You can rope off queue lanes, post guards, hire cashiers and restock. The markdown decides how many people show up.</p>
-    <p>If 100 people get trampled the fire marshal shuts us down. Keep the doors open until 1:00 PM.</p>
+    <p>You run store #0417, and every year you get one Black Friday. Before it you are in the back office: move and build shelves, pallets and registers, put up queue rails, schedule cashiers and guards, buy upgrades and new product lines.</p>
+    <p>Doors open at 5:00 AM. Keep them open until 1:00 PM and make the profit corporate asks for. Each year the crowd is bigger and the target is higher.</p>
+    <p>If too many people get trampled the fire marshal closes the store. Getting closed or missing the target is a strike. Three strikes and you are done.</p>
+    <p>And please, keep the TVs away from the front doors this time.</p>
     <span class="sig">R. Kessler</span>
     <div class="keyrow">
       <span><i style="background:#3d7bff"></i>shopper</span>
@@ -282,7 +359,11 @@ canvas{display:block;touch-action:none;cursor:crosshair}
       <span><i style="background:#e0261b"></i>trampled</span>
       <span><i style="background:#2463c9;box-shadow:0 0 0 2px #fff,0 0 0 3px #2463c9"></i>guard</span>
     </div>
-    <div class="row"><button class="key red" id="startBtn"><b>Clock in</b><small>4:20 AM</small></button></div>
+    <div class="row">
+      <button class="key red" id="startBtn"><b>Clock in</b><small>year 1, $3,000 in the bank</small></button>
+      <button class="key" id="newBtn" hidden><b>New career</b><small>erases your save</small></button>
+    </div>
+    <p class="savenote">Your career is saved in this browser.</p>
   </article>
 </div>
 
@@ -295,11 +376,12 @@ canvas{display:block;touch-action:none;cursor:crosshair}
     <div class="field"><span>Shoppers trampled</span><i></i><b id="eTr">0</b></div>
     <div class="field"><span>Customers served</span><i></i><b id="eServed">0</b></div>
     <div class="field"><span>Profit</span><i></i><b id="eProfit">$0</b></div>
-    <div class="field"><span>District grade</span><i></i><b id="eGrade">-</b></div>
+    <div class="field"><span>Corporate target</span><i></i><b id="eTarget">$0</b></div>
+    <div class="field"><span>Reputation</span><i></i><b id="eRep">-</b></div>
+    <div class="field"><span>Strikes</span><i></i><b id="eStrikes">-</b></div>
     <p id="endLead"></p>
     <div class="row">
-      <button class="key red" id="endless" hidden><b>Stay open</b><small>overtime, no closing time</small></button>
-      <button class="key" id="againBtn"><b>Work another shift</b><small>start over at 4:20 AM</small></button>
+      <button class="key red" id="nextBtn"><b>Back to the office</b><small>plan next year</small></button>
     </div>
   </article>
 </div>
@@ -327,6 +409,8 @@ const CATS = [
   { name: 'Laptops',    price: 500, color: '#6fd8ae', w: 1,    sku: 'LAPTOP 15IN' },
   { name: 'Toys',       price: 30,  color: '#f08cae', w: 1.25, sku: 'TOY' },
   { name: 'Headphones', price: 90,  color: '#f2ad5c', w: 1,    sku: 'HEADPHONES' },
+  { name: 'Phones',     price: 350, color: '#7f9cf5', w: 1.2,  sku: 'PHONE', unlock: 10000 },
+  { name: 'Appliances', price: 250, color: '#c9a27a', w: 0.9,  sku: 'APPLIANCE', unlock: 8000 },
 ];
 const PAL = ['#3d6fe0','#1d9b78','#8656d8','#d9a400','#2aa6c2','#c45fc9','#5ea836','#7c8798','#2f3b52','#b8b2a6'];
 const HAIR = ['#2a1d16','#5a3a22','#1b1b1b','#8a6a3c','#a8a39a'];
@@ -334,9 +418,9 @@ const WARN = '#ff8a00', DOWNC = '#e0261b';
 
 let shelves = [], regs = [], guards = [];
 const fields = [];
-for (let i = 0; i < 7; i++) fields.push(new Float32Array(N));
-const dirty = new Array(7).fill(true);
-const F_PAY = 5, F_EXIT = 6;
+const NF = CATS.length + 2, F_PAY = CATS.length, F_EXIT = CATS.length + 1;
+for (let i = 0; i < NF; i++) fields.push(new Float32Array(N));
+const dirty = new Array(NF).fill(true);
 
 // ---------- agents ----------
 const MAXA = 2600, R = 3, D = 6, D2 = 36;
@@ -354,60 +438,490 @@ const cnt = new Int32Array(N + 1), fillPos = new Int32Array(N + 1), order = new 
 // ---------- game state ----------
 let G = null;
 const DX = [1, -1, 0, 0, 1, 1, -1, -1], DY = [0, 0, 1, -1, 1, -1, 1, -1];
-const TRAMPLE_LIMIT = 100;
-const CR = { soft: 0.3, thr: 1.45, thrCalm: 2.2, rate: 2.5, crowd: 2.1, wait: 0.6, stock: 30 };
-const RAIL_COST = 8, CASHIER_COST = 400;
+const CR = { soft: 0.3, thr: 1.45, thrCalm: 2.2, rate: 2.5, crowd: 2.1, wait: 0.6 };
+const RAIL_COST = 8, CASHIER_COST = 400, CASHIER_WAGE = 250, GUARD_WAGE = 300, CLOSURE_FINE = 5000, START_BANK = 3000;
+const TARGET_BASE = 20000, TARGET_STEP = 6000;
+const unitCost = c => Math.round(CATS[c].price * 0.35);
 const guardCost = () => 500 + 150 * guards.length;
 // parked cars in the lot: [cellX, cellY], each 3 wide x 6 deep
 const CARS = [[5,98],[9,98],[17,98],[81,98],[89,98],[93,98],[5,120],[13,120],[85,120],[93,120],[25,98],[73,120]];
-const START_CASH = 1500;
 
-function newGame() {
-  base.fill(FLOOR); bar.fill(0);
+// ---------- career ----------
+const SAVE_KEY = 'doorbuster-career-v1';
+let K = null;
+const has = id => !!(K && K.upgrades && K.upgrades[id]);
+const doorRange = () => has('doors') ? [38, 61] : [42, 57];
+const payTime = () => has('readers') ? 0.6 : 1.0;
+const calmR = () => has('cams') ? 55 : 40;
+const reviveT = () => has('aid') ? 1.2 : 3;
+const tLimit = () => has('aid') ? 120 : 100;
+const waitMul = () => has('lot') ? 0.35 : CR.wait;
+const crowdMul = () => K ? (1 + 0.18 * (K.year - 1)) * (0.7 + 0.6 * K.rep / 100) : 1;
+const target = () => TARGET_BASE + TARGET_STEP * (K.year - 1);
+const carried = c => shelves.some(s => s.cat === c);
+const unlocked = c => !!(K && K.unlocked[c]);
+const shiftProfit = () => G.revenue - G.cogs - G.wages - G.spent;
+const stars = r => { const n = Math.max(0, Math.min(5, Math.round(r / 20))); return '★'.repeat(n) + '☆'.repeat(5 - n); };
+const strikeDots = () => '●'.repeat(Math.min(3, K.strikes)) + '○'.repeat(Math.max(0, 3 - K.strikes));
+function maxFor(s) { return s.pallet ? 12 : Math.round(Math.max(s.w, s.h) * 30 / 21); }
+function blackFriday(year) {
+  const first = new Date(year, 10, 1).getDay();
+  const thanksgiving = 1 + ((4 - first + 7) % 7) + 21;
+  return `11/${thanksgiving + 1}/${String(year).slice(2)}`;
+}
+function defaultLayout() {
+  const sh = [];
+  for (const x of [6, 12, 18, 24, 30, 36]) { sh.push({ x, y: 10, w: 2, h: 21, cat: 3 }); sh.push({ x, y: 34, w: 2, h: 21, cat: 4 }); }
+  for (const x of [62, 68, 74, 80, 86, 92]) { sh.push({ x, y: 10, w: 2, h: 21, cat: 2 }); sh.push({ x, y: 34, w: 2, h: 21, cat: 1 }); }
+  for (const x of [40, 48, 56]) sh.push({ x, y: 56, w: 4, h: 4, cat: 0, pallet: true });
+  sh.forEach(s => { s.pallet = !!s.pallet; s.stock = maxFor(s); });
+  const rg = [8, 16, 24, 32, 66, 74, 82, 90].map(x => ({ x, y: 63, open: x === 24 || x === 32 || x === 66 || x === 74 }));
+  return { shelves: sh, regs: rg, rails: [], guards: [] };
+}
+function makeCareer() {
+  return { v: 1, year: 1, bank: START_BANK, rep: 50, strikes: 0, upgrades: {}, unlocked: { 0: 1, 1: 1, 2: 1, 3: 1, 4: 1 }, layout: defaultLayout(), history: [], over: false, disc: 50 };
+}
+function saveCareer() { try { localStorage.setItem(SAVE_KEY, JSON.stringify(K)); } catch (e) {} }
+function loadCareer() {
+  try { const s = JSON.parse(localStorage.getItem(SAVE_KEY) || 'null'); if (s && s.v === 1 && s.layout && !s.over) return s; } catch (e) {}
+  return null;
+}
+function buildBase() {
+  base.fill(FLOOR);
   for (let y = 0; y < GH; y++) for (let x = 0; x < GW; x++) {
     let t = FLOOR;
     if (y > STORE_BOTTOM + 1) t = LOT;
     else if (y < 2 || x < 2 || x > 97 || y >= STORE_BOTTOM) t = WALL;
     base[idx(x, y)] = t;
   }
+  const [d0, d1] = doorRange();
   for (let y = STORE_BOTTOM; y <= STORE_BOTTOM + 1; y++) {
-    for (let x = 42; x <= 57; x++) base[idx(x, y)] = DOOR_IN;
+    for (let x = d0; x <= d1; x++) base[idx(x, y)] = DOOR_IN;
     for (let x = 6; x <= 13; x++) base[idx(x, y)] = DOOR_OUT;
     for (let x = 86; x <= 93; x++) base[idx(x, y)] = DOOR_OUT;
   }
   for (const [cx, cy] of CARS) for (let y = cy; y < cy + 6; y++) for (let x = cx; x < cx + 3; x++) base[idx(x, y)] = CAR;
-  shelves = [];
-  const L = [6, 12, 18, 24, 30, 36], Rr = [62, 68, 74, 80, 86, 92];
-  const st = CR.stock;
-  for (const x of L) { shelves.push(mkShelf(x, 10, 2, 21, 3, st)); shelves.push(mkShelf(x, 34, 2, 21, 4, st)); }
-  for (const x of Rr) { shelves.push(mkShelf(x, 10, 2, 21, 2, st)); shelves.push(mkShelf(x, 34, 2, 21, 1, st)); }
-  for (const x of [40, 48, 56]) shelves.push(mkShelf(x, 56, 4, 4, 0, 12, true));
-  regs = [];
-  for (const x of [8, 16, 24, 32, 66, 74, 82, 90]) {
-    regs.push({ x, y: 63, w: 2, h: 5, px: x + 2, py: 65, open: (x === 24 || x === 32 || x === 66 || x === 74), busy: -1, t: 0, broken: 0 });
-  }
-  guards = [];
+}
+function mkReg(x, y, open) { return { x, y, w: 2, h: 5, px: x + 2, py: y + 2, open: !!open, busy: -1, t: 0, broken: 0 }; }
+function applyLayout() {
+  const L = K.layout;
+  shelves = L.shelves.map(s => {
+    const o = mkShelf(s.x, s.y, s.w, s.h, s.cat, 0, !!s.pallet);
+    o.max = maxFor(o); o.stock = Math.max(0, Math.min(o.max, s.stock == null ? o.max : s.stock));
+    return o;
+  });
+  regs = L.regs.map(r => mkReg(r.x, r.y, r.open));
+  bar.fill(0); for (const i of L.rails) if (i >= 0 && i < N) bar[i] = 1;
+  guards = L.guards.map(g => ({ x: g.x, y: g.y, rev: -1, revT: 0 }));
+}
+function captureLayout() {
+  const rails = []; for (let i = 0; i < N; i++) if (bar[i]) rails.push(i);
+  K.layout = {
+    shelves: shelves.map(s => ({ x: s.x, y: s.y, w: s.w, h: s.h, cat: s.cat, pallet: !!s.pallet, stock: s.stock })),
+    regs: regs.map(r => ({ x: r.x, y: r.y, open: !!r.open })),
+    rails, guards: guards.map(g => ({ x: Math.round(g.x), y: Math.round(g.y) })),
+  };
+}
+function freshG(phase) {
   ast.fill(0); hi = 0; aliveCount = 0; free = [];
   for (let i = MAXA - 1; i >= 0; i--) free.push(i);
+  const prev = G || {};
   G = {
-    phase: 'prep', clock: 260, money: START_CASH, spent: 0, revenue: 0, trampled: 0, served: 0,
+    phase, clock: phase === 'plan' ? 240 : 260, money: K.bank, spent: 0, wages: 0, cogs: 0, revenue: 0, trampled: 0, served: 0,
     disc: +discEl.value / 100, doorsOpen: false, doorAnim: 0, openedAt: 0, rushT: 0,
-    speed: 1, paused: false, endless: false, tool: G ? G.tool : 'rail',
-    spawnAcc: 0, flash: null, burstUntil: 0, nextEvent: 0, events: [], floats: [], rings: [],
-    drag: null, painting: null, hover: null, lastRegMask: '', tvAlert: 0, saleSnd: 0,
-    tStatic: true, simT: 0, agg: CATS.map(() => [0, 0]), aggFlush: 300, tape: [], tapeDirty: true, undo: [], stroke: null, line: null,
+    speed: prev.speed || 1, paused: false, tool: prev.tool || 'rail', btool: prev.btool || 'move', bcat: prev.bcat || 0, brot: !!prev.brot, tab: prev.tab || 'build',
+    spawnAcc: 0, flash: null, burstUntil: 0, nextEvent: 350, events: [], floats: [], rings: [],
+    drag: null, painting: null, hover: null, lastRegMask: '', tvAlert: 0, saleSnd: 0, calmUntil: 0, calmReady: 0, runT: 0,
+    tStatic: true, simT: 0, agg: CATS.map(() => [0, 0]), aggFlush: 300, tape: [], tapeDirty: true, undo: [], stroke: null, line: null, bdrag: null,
   };
+  if (!unlocked(G.bcat)) G.bcat = 0;
+}
+function shiftCosts() {
+  let stock = 0;
+  for (const s of shelves) stock += (s.max - s.stock) * unitCost(s.cat);
+  const cashiers = regs.filter(r => r.open).length;
+  return { stock, cashiers, guards: guards.length, wages: cashiers * CASHIER_WAGE + guards.length * GUARD_WAGE };
+}
+function enterPlanning() {
+  ovEnd.hidden = true;
+  buildBase(); applyLayout(); freshG('plan');
+  rebuildGrids();
+  logLine(`YEAR ${K.year} BACK OFFICE`, '', 'ev');
+  if (K.history.length) {
+    const h = K.history[K.history.length - 1];
+    logLine(`YEAR ${h.year} PROFIT`, (h.profit < 0 ? '-' : '') + money2(h.profit));
+  }
+  setMode('plan');
+  refreshHUD(true);
+}
+function startShift() {
+  if (!G || G.phase !== 'plan') return;
+  const c = shiftCosts();
+  if (!regs.some(r => r.open)) { toast('Put a cashier on at least one register', true); return; }
+  if (G.money < c.wages) { toast(`Wages are ${money(c.wages)} and the bank has ${money(G.money)}. Take some staff off the schedule.`, true); return; }
+  K.bank = G.money - c.wages;
+  let stockPaid = 0;
+  for (const s of shelves) {
+    const unit = unitCost(s.cat), n = Math.min(s.max - s.stock, Math.floor(K.bank / unit));
+    if (n > 0) { s.stock += n; K.bank -= n * unit; stockPaid += n * unit; }
+  }
+  captureLayout(); K.disc = +discEl.value; saveCareer();
+  buildBase(); applyLayout(); freshG('prep');
+  G.wages = c.wages;
   const evs = ['flash', 'influencer', 'truck', 'jam', 'flash', 'influencer'];
   for (let i = evs.length - 1; i > 0; i--) { const j = (Math.random() * (i + 1)) | 0; [evs[i], evs[j]] = [evs[j], evs[i]]; }
-  G.events = evs; G.nextEvent = 350;
+  G.events = evs;
   rebuildGrids();
-  logLine('SHIFT START', fmtClock(G.clock), 'ev');
+  logLine(`SHIFT START YEAR ${K.year}`, fmtClock(G.clock), 'ev');
+  logLine(`WAGES ${c.cashiers} TILLS ${c.guards} GUARDS`, '-' + money2(c.wages));
+  if (stockPaid) logLine('STOCK ORDER', money2(stockPaid));
+  setMode('shift'); setTool(G.tool);
   refreshHUD(true);
+}
+function startAttract() {
+  buildBase(); applyLayout(); freshG('prep');
+  rebuildGrids();
+  for (let i = 0; i < 160; i++) spawn();
+  for (let i = 0; i < 240; i++) step(DT);
+  G.clock = 260; G.trampled = 0; G.tape = []; G.tapeDirty = true;
+}
+function commitPlan() {
+  if (!G || G.phase !== 'plan') return;
+  K.bank = G.money; captureLayout(); saveCareer(); renderOffice();
+}
+function endGame(won) {
+  G.phase = 'over';
+  flushSales();
+  const fine = won ? 0 : CLOSURE_FINE;
+  const profit = Math.round(shiftProfit() - fine);
+  const tgt = target(), hit = profit >= tgt;
+  const repD = Math.max(-K.rep, Math.min(100 - K.rep, Math.round(G.served / 40 - G.trampled * 0.5 - (won ? 0 : 15) + (hit ? 3 : -2))));
+  const strike = !won || !hit;
+  captureLayout();
+  K.bank = Math.round(G.money - fine);
+  K.rep += repD;
+  if (strike) K.strikes++;
+  K.history.push({ year: K.year, profit, trampled: G.trampled, served: G.served, won, hit });
+  const fired = K.strikes >= 3, yearDone = K.year;
+  if (fired) K.over = true; else K.year++;
+  saveCareer();
+  const stamp = $('stamp');
+  $('endTitle').textContent = fired ? 'Termination notice' : won ? 'End of shift report' : 'Notice of closure';
+  $('endSub').textContent = fired ? `District office · store #0417 · after ${yearDone} Black Friday${yearDone > 1 ? 's' : ''}`
+    : won ? `Year ${yearDone} · store #0417 · filed by night crew` : `Office of the fire marshal · year ${yearDone}`;
+  stamp.textContent = fired ? 'FIRED' : !won ? 'CLOSED' : hit ? 'TARGET MET' : 'MISSED';
+  stamp.className = 'stamp ' + (won && hit && !fired ? 'ok' : 'closed');
+  let lead;
+  const total = K.history.reduce((a, h) => a + h.profit, 0);
+  if (fired) lead = `Three strikes. Corporate found someone else for next year. You lasted ${yearDone} year${yearDone > 1 ? 's' : ''} and made ${money(total)} in total.`;
+  else if (!won) lead = `${tLimit()} people trampled. The store closed early and the fire marshal fined you ${money(fine)}. That is strike ${K.strikes} of 3.`;
+  else if (hit) lead = G.trampled === 0 ? 'Not one person went down and you beat the target. Corporate wants to know how.'
+    : `You beat the target with ${G.trampled} trampled. Next year the crowd is bigger and the target is ${money(target())}.`;
+  else lead = `You kept the doors open but missed the target by ${money(tgt - profit)}. That is strike ${K.strikes} of 3.`;
+  $('endLead').textContent = lead;
+  $('eTime').textContent = fmtClock(G.clock);
+  $('eTr').textContent = G.trampled;
+  $('eServed').textContent = G.served;
+  $('eProfit').textContent = money(profit);
+  $('eTarget').textContent = money(tgt);
+  $('eRep').textContent = `${stars(K.rep)} ${repD >= 0 ? '+' : ''}${repD}`;
+  $('eStrikes').textContent = strikeDots();
+  $('nextBtn').querySelector('b').textContent = fired ? 'Start a new career' : 'Back to the office';
+  $('nextBtn').querySelector('small').textContent = fired ? 'year 1, the old store' : `plan year ${K.year}`;
+  logLine(won ? 'SHIFT END' : 'CLOSED BY FIRE MARSHAL', fmtClock(G.clock), won ? 'ev' : 'bad');
+  ovEnd.hidden = false;
+  refreshHUD(true);
+}
+
+// ---------- back office: building ----------
+const BUILD = {
+  shelf: { label: 'long shelf', w: 2, h: 21, cost: 3000 },
+  short: { label: 'short shelf', w: 2, h: 10, cost: 1800 },
+  pallet: { label: 'pallet', w: 4, h: 4, cost: 1200 },
+  reg: { label: 'register', w: 2, h: 5, cost: 4000 },
+};
+const UPGRADES = [
+  { id: 'doors', name: 'Wider front doors', cost: 15000, desc: 'The entrance goes from 16 to 24 tiles wide, so the 5:00 AM rush spreads out.' },
+  { id: 'lot', name: 'Lot attendants', cost: 6000, desc: 'People wait more calmly in the parking lot before the doors open.' },
+  { id: 'readers', name: 'Fast card readers', cost: 10000, desc: 'Every register checks people out 40% faster.' },
+  { id: 'cams', name: 'Security cameras', cost: 8000, desc: 'Guards can see trouble sooner and calm a wider circle.' },
+  { id: 'aid', name: 'First aid room', cost: 8000, desc: 'Guards get people up in about a second, and the fire marshal allows 120 instead of 100.' },
+  { id: 'pa', name: 'PA system', cost: 7000, desc: 'Adds a Calm announcement key during the shift: everyone slows down for 12 seconds.' },
+  { id: 'runners', name: 'Stock runners', cost: 12000, desc: 'Staff refill shelves from the stockroom during the shift, at the normal restock price.' },
+  { id: 'preorder', name: 'Online pre-orders', cost: 11000, desc: 'About 30% of TV buyers ordered online and walk straight to a register.' },
+];
+const BHINTS = {
+  move: 'Drag a shelf, pallet, register or guard to move it. Press R while dragging a shelf to turn it.',
+  shelf: 'Click to build a long shelf (30 items) of the product picked below. Press R to turn it.',
+  short: 'Click to build a short shelf (14 items) of the product picked below. Press R to turn it.',
+  pallet: 'Click to put down a pallet (12 items). Pallets can still be dragged during the shift until the doors open.',
+  reg: 'Click to build a register. Shoppers pay on its right side (the green square), so leave room there.',
+  cashier: `Click a register to put a cashier on it or take one off. Each cashier costs ${money(CASHIER_WAGE)} a shift.`,
+  paint: 'Pick a product below, then click a shelf or pallet to switch it. Stock already on it is sent back for a refund.',
+  rail: 'Drag to put up queue rail. Rail stays from year to year.',
+  line: 'Press, drag and let go for a straight rail. Hold Shift for any angle.',
+  guard: `Click to add a guard post. Each guard costs ${money(GUARD_WAGE)} a shift and stays posted every year.`,
+  bulldoze: 'Click anything to remove it and get half its price back (plus the stock on it), or drag over rail.',
+};
+function rectFree(x, y, w, h, ignoreShelf = -1, ignoreReg = -1) {
+  for (let yy = y; yy < y + h; yy++) for (let xx = x; xx < x + w; xx++) {
+    if (xx < 2 || xx > 97 || yy < 2 || yy > 85) return false;
+    const i = idx(xx, yy);
+    if (base[i] !== FLOOR || bar[i]) return false;
+    if (shelfAt[i] >= 0 && shelfAt[i] !== ignoreShelf) return false;
+    if (regAt[i] >= 0 && regAt[i] !== ignoreReg) return false;
+    for (let r = 0; r < regs.length; r++) if (r !== ignoreReg && regs[r].px === xx && regs[r].py === yy) return false;
+  }
+  return true;
+}
+function canPut(kind, x, y, w, h, ignoreShelf = -1, ignoreReg = -1) {
+  if (!rectFree(x, y, w, h, ignoreShelf, ignoreReg)) return false;
+  if (kind === 'reg') return rectFree(x + 2, y + 2, 1, 1, ignoreShelf, ignoreReg);
+  return true;
+}
+function layoutProblem() {
+  if (!regs.length) return 'The store needs at least one register';
+  const seen = new Uint8Array(N), q = [];
+  const [d0, d1] = doorRange();
+  for (let x = d0; x <= d1; x++) { const i = idx(x, STORE_BOTTOM - 1); if (passIn[i]) { seen[i] = 1; q.push(i); } }
+  for (let h = 0; h < q.length; h++) {
+    const i = q[h], x = i % GW, y = (i / GW) | 0;
+    for (let d = 0; d < 4; d++) {
+      const nx = x + DX[d], ny = y + DY[d];
+      if (nx < 0 || ny < 0 || nx >= GW || ny >= STORE_BOTTOM) continue;
+      const j = ny * GW + nx;
+      if (!seen[j] && passIn[j]) { seen[j] = 1; q.push(j); }
+    }
+  }
+  const touch = s => {
+    for (let x = s.x; x < s.x + s.w; x++) if (seen[idx(x, s.y - 1)] || seen[idx(x, s.y + s.h)]) return true;
+    for (let y = s.y; y < s.y + s.h; y++) if (seen[idx(s.x - 1, y)] || seen[idx(s.x + s.w, y)]) return true;
+    return false;
+  };
+  for (const s of shelves) if (!touch(s)) return 'That would block shoppers from one of the shelves';
+  for (const r of regs) if (!seen[idx(r.px, r.py)]) return 'That would block shoppers from one of the registers';
+  let exit = false;
+  for (let x = 6; x <= 13 && !exit; x++) if (seen[idx(x, STORE_BOTTOM - 1)]) exit = true;
+  for (let x = 86; x <= 93 && !exit; x++) if (seen[idx(x, STORE_BOTTOM - 1)]) exit = true;
+  if (!exit) return 'That would block the way to the exits';
+  return null;
+}
+function tryLayout(apply, revert) {
+  apply(); rebuildGrids();
+  const p = layoutProblem();
+  if (p) { revert(); rebuildGrids(); toast(p, true); return false; }
+  return true;
+}
+function buildSize(t) { const b = BUILD[t]; return (t === 'shelf' || t === 'short') && G.brot ? [b.h, b.w] : [b.w, b.h]; }
+function ghostAt(wx, wy, w, h) { return [Math.round(wx / C - w / 2), Math.round(wy / C - h / 2)]; }
+function shelfKind(s) { return s.pallet ? 'pallet' : Math.max(s.w, s.h) > 12 ? 'shelf' : 'short'; }
+function planDown(wx, wy) {
+  const t = G.btool, [cx, cy] = cellAt(wx, wy);
+  if (t === 'move') {
+    const gi = hitGuard(wx, wy);
+    if (gi >= 0) { G.drag = { kind: 'guard', g: gi, fx: guards[gi].x, fy: guards[gi].y }; return; }
+    const ri = hitReg(wx, wy);
+    if (ri >= 0) { const r = regs[ri]; G.bdrag = { kind: 'reg', i: ri, offX: wx - r.x * C, offY: wy - r.y * C, gx: r.x, gy: r.y, w: 2, h: 5, ok: true }; return; }
+    const si = hitShelf(wx, wy, 1);
+    if (si >= 0) { const s = shelves[si]; G.bdrag = { kind: 'shelf', i: si, offX: wx - s.x * C, offY: wy - s.y * C, gx: s.x, gy: s.y, w: s.w, h: s.h, ok: true }; }
+  } else if (BUILD[t]) {
+    const [w, h] = buildSize(t), [gx, gy] = ghostAt(wx, wy, w, h), cost = BUILD[t].cost;
+    if (!canPut(t, gx, gy, w, h)) { toast('Something is already there', true); return; }
+    if (G.money < cost) { noCash(); return; }
+    let obj;
+    if (t === 'reg') {
+      obj = mkReg(gx, gy, false);
+      if (!tryLayout(() => regs.push(obj), () => regs.pop())) return;
+    } else {
+      obj = mkShelf(gx, gy, w, h, G.bcat, 0, t === 'pallet'); obj.max = maxFor(obj); obj.stock = 0;
+      if (!tryLayout(() => shelves.push(obj), () => shelves.pop())) return;
+    }
+    G.money -= cost;
+    logLine(`NEW ${BUILD[t].label.toUpperCase()}`, '-' + money2(cost));
+    pushUndo({ t: 'badd', list: t === 'reg' ? 'regs' : 'shelves', obj, cost });
+    if (t === 'reg') toast('Register built. Use Cashier to put someone on it.');
+    commitPlan();
+  } else if (t === 'cashier') {
+    const ri = hitReg(wx, wy); if (ri < 0) return;
+    const r = regs[ri];
+    if (r.open && regs.filter(q => q.open).length <= 1) { toast('Keep at least one cashier on the schedule', true); return; }
+    r.open = !r.open;
+    pushUndo({ t: 'bcash', obj: r });
+    logLine(r.open ? `CASHIER ON LANE ${ri + 1}` : `NO CASHIER LANE ${ri + 1}`, r.open ? `${money2(CASHIER_WAGE)}/DAY` : '');
+    commitPlan();
+  } else if (t === 'paint') {
+    const si = hitShelf(wx, wy); if (si < 0) return;
+    const s = shelves[si]; if (s.cat === G.bcat) return;
+    const refund = s.stock * unitCost(s.cat);
+    pushUndo({ t: 'bpaint', obj: s, from: s.cat, stock: s.stock, refund });
+    s.cat = G.bcat; s.stock = 0; G.money += refund; rebuildGrids();
+    logLine(`SHELF NOW ${CATS[s.cat].name.toUpperCase()}`, refund ? '+' + money2(refund) : '');
+    commitPlan();
+  } else if (t === 'rail') {
+    G.stroke = { mode: 'rail', cells: [] }; G.painting = { mode: 'rail', lx: cx, ly: cy }; paintRail(cx, cy);
+  } else if (t === 'line') {
+    G.line = { x0: cx, y0: cy, x1: cx, y1: cy };
+  } else if (t === 'guard') {
+    const gi = hitGuard(wx, wy);
+    if (gi >= 0) { G.drag = { kind: 'guard', g: gi, fx: guards[gi].x, fy: guards[gi].y }; return; }
+    if (!guardSpotOk(wx, wy)) return;
+    const gd = { x: wx, y: wy, rev: -1, revT: 0 }; guards.push(gd);
+    logLine(`GUARD POST ${zoneName(wx, wy)}`, `${money2(GUARD_WAGE)}/DAY`);
+    pushUndo({ t: 'guardAdd', g: gd, cost: 0 }); commitPlan();
+  } else if (t === 'bulldoze') {
+    const gi = hitGuard(wx, wy);
+    if (gi >= 0) { const gd = guards.splice(gi, 1)[0]; pushUndo({ t: 'guardDel', g: gd, refund: 0 }); logLine('GUARD POST REMOVED'); commitPlan(); return; }
+    const ri = hitReg(wx, wy);
+    if (ri >= 0) {
+      const r = regs[ri];
+      if (regs.length <= 1) { toast('The store needs at least one register', true); return; }
+      if (r.open && regs.filter(q => q.open).length <= 1) { toast('That is the only lane with a cashier', true); return; }
+      regs.splice(ri, 1); rebuildGrids();
+      const refund = BUILD.reg.cost / 2; G.money += refund;
+      pushUndo({ t: 'bdel', list: 'regs', obj: r, pos: ri, refund });
+      logLine('REGISTER REMOVED', '+' + money2(refund)); commitPlan(); return;
+    }
+    const si = hitShelf(wx, wy);
+    if (si >= 0) {
+      const s = shelves[si], kind = shelfKind(s);
+      shelves.splice(si, 1); rebuildGrids();
+      const refund = BUILD[kind].cost / 2 + s.stock * unitCost(s.cat);
+      G.money += refund;
+      pushUndo({ t: 'bdel', list: 'shelves', obj: s, pos: si, refund });
+      logLine(`${BUILD[kind].label.toUpperCase()} REMOVED`, '+' + money2(refund)); commitPlan(); return;
+    }
+    G.stroke = { mode: 'erase', cells: [] }; G.painting = { mode: 'erase', lx: cx, ly: cy }; eraseRail(cx, cy);
+  }
+}
+function planDragMove(wx, wy) {
+  const d = G.bdrag;
+  d.gx = Math.round((wx - d.offX) / C); d.gy = Math.round((wy - d.offY) / C);
+  d.ok = canPut(d.kind === 'reg' ? 'reg' : 'shelf', d.gx, d.gy, d.w, d.h, d.kind === 'shelf' ? d.i : -1, d.kind === 'reg' ? d.i : -1);
+}
+function planDrop() {
+  const d = G.bdrag; G.bdrag = null;
+  if (!d.ok) return;
+  const o = d.kind === 'reg' ? regs[d.i] : shelves[d.i];
+  const from = { x: o.x, y: o.y, w: o.w, h: o.h };
+  if (from.x === d.gx && from.y === d.gy && from.w === d.w) return;
+  const fix = () => { if (d.kind === 'reg') { o.px = o.x + 2; o.py = o.y + 2; } };
+  const apply = () => { o.x = d.gx; o.y = d.gy; o.w = d.w; o.h = d.h; fix(); };
+  const revert = () => { Object.assign(o, from); fix(); };
+  if (tryLayout(apply, revert)) { pushUndo({ t: 'bmove', obj: o, kind: d.kind, from }); logLine('MOVED ' + (d.kind === 'reg' ? 'REGISTER' : BUILD[shelfKind(o)].label.toUpperCase())); }
+}
+function undoBuild(a) {
+  if (a.t === 'badd') {
+    const list = a.list === 'regs' ? regs : shelves, k = list.indexOf(a.obj);
+    if (k < 0) return;
+    if (a.list === 'regs' && a.obj.open && regs.filter(q => q.open).length <= 1) { toast('That is the only lane with a cashier', true); G.undo.push(a); return; }
+    list.splice(k, 1); rebuildGrids(); G.money += a.cost;
+    logLine('UNDO BUILD', '+' + money2(a.cost));
+  } else if (a.t === 'bdel') {
+    if (G.money < a.refund) { noCash(); G.undo.push(a); return; }
+    const list = a.list === 'regs' ? regs : shelves, o = a.obj;
+    if (!canPut(a.list === 'regs' ? 'reg' : 'shelf', o.x, o.y, o.w, o.h)) { toast('Something is in the way now'); return; }
+    list.splice(Math.min(a.pos, list.length), 0, o); rebuildGrids(); G.money -= a.refund;
+    logLine('UNDO REMOVE', '-' + money2(a.refund));
+  } else if (a.t === 'bmove') {
+    const o = a.obj, isReg = a.kind === 'reg', k = (isReg ? regs : shelves).indexOf(o);
+    if (k < 0) return;
+    if (!canPut(isReg ? 'reg' : 'shelf', a.from.x, a.from.y, a.from.w, a.from.h, isReg ? -1 : k, isReg ? k : -1)) { toast('Something is in the way now'); return; }
+    Object.assign(o, a.from); if (isReg) { o.px = o.x + 2; o.py = o.y + 2; }
+    rebuildGrids(); logLine('UNDO MOVE');
+  } else if (a.t === 'bpaint') {
+    if (G.money < a.refund) { noCash(); G.undo.push(a); return; }
+    a.obj.cat = a.from; a.obj.stock = a.stock; G.money -= a.refund; rebuildGrids();
+    logLine('UNDO PRODUCT CHANGE', a.refund ? '-' + money2(a.refund) : '');
+  } else if (a.t === 'bcash') {
+    if (a.obj.open && regs.filter(q => q.open).length <= 1) { toast('Keep at least one cashier on the schedule', true); G.undo.push(a); return; }
+    a.obj.open = !a.obj.open; logLine('UNDO CASHIER');
+  }
+}
+function buyUpgrade(id) {
+  const u = UPGRADES.find(q => q.id === id); if (!u || has(id)) return;
+  if (G.money < u.cost) { noCash(); return; }
+  G.money -= u.cost; K.upgrades[id] = 1;
+  logLine(`UPGRADE: ${u.name.toUpperCase()}`, '-' + money2(u.cost));
+  if (id === 'doors') { buildBase(); rebuildGrids(); }
+  commitPlan(); toast(`${u.name}: done`);
+}
+function buyProduct(c) {
+  if (unlocked(c)) return;
+  const cost = CATS[c].unlock;
+  if (G.money < cost) { noCash(); return; }
+  G.money -= cost; K.unlocked[c] = 1; G.bcat = c;
+  logLine(`NEW LINE: ${CATS[c].name.toUpperCase()}`, '-' + money2(cost));
+  commitPlan(); toast(`${CATS[c].name} added. Build a shelf or use Change product to stock them.`);
+}
+function setMode(m) {
+  $('office').hidden = m !== 'plan';
+  document.querySelector('.pos').hidden = m === 'plan';
+  renderOffice();
+}
+function renderOffice() {
+  if (!K || !G || G.phase !== 'plan') return;
+  setText('oYear', `Year ${K.year}`);
+  setText('oDate', `Black Friday ${blackFriday(2025 + K.year)}`);
+  setText('oRep', stars(K.rep));
+  setText('oTarget', money(target()));
+  setText('oStrikes', strikeDots());
+  setText('oBank', money(G.money));
+  document.querySelectorAll('[data-btool]').forEach(b => b.setAttribute('aria-pressed', b.dataset.btool === G.btool ? 'true' : 'false'));
+  document.querySelectorAll('.otab').forEach(b => b.setAttribute('aria-selected', b.dataset.tab === G.tab ? 'true' : 'false'));
+  for (const t of ['build', 'up', 'prod']) $('tab-' + t).hidden = G.tab !== t;
+  $('catChips').innerHTML = CATS.map((c, i) => unlocked(i)
+    ? `<button class="chip" data-cat="${i}" aria-pressed="${G.bcat === i}"><i style="background:${c.color}"></i>${c.name}</button>` : '').join('');
+  $('rotBtn').textContent = G.brot ? 'Shelves run across (R)' : 'Shelves run up and down (R)';
+  $('upList').innerHTML = UPGRADES.map(u => `<div class="card"><div><b>${u.name}</b><p>${u.desc}</p></div>${has(u.id)
+    ? '<span class="owned">Installed</span>' : `<button class="key mini buy" data-up="${u.id}">${money(u.cost)}</button>`}</div>`).join('');
+  $('prodList').innerHTML = CATS.map((c, i) => `<div class="card"><div><b><i class="sw" style="background:${c.color}"></i>${c.name}</b><p>Ticket ${money(c.price)}, costs you ${money(unitCost(i))} each${unlocked(i) && !carried(i) ? '. Not on any shelf yet' : ''}</p></div>${unlocked(i)
+    ? '<span class="owned">In stock</span>' : `<button class="key mini buy" data-prod="${i}">${money(c.unlock)}</button>`}</div>`).join('');
+  const sc = shiftCosts();
+  $('oCost').innerHTML = `<div><span>${sc.cashiers} cashier${sc.cashiers === 1 ? '' : 's'} × ${money(CASHIER_WAGE)}</span><b>${money(sc.cashiers * CASHIER_WAGE)}</b></div>`
+    + `<div><span>${sc.guards} guard${sc.guards === 1 ? '' : 's'} × ${money(GUARD_WAGE)}</span><b>${money(sc.guards * GUARD_WAGE)}</b></div>`
+    + `<div><span>Stock to fill the shelves</span><b>${money(sc.stock)}</b></div>`;
+  $('shiftBtn').querySelector('small').textContent = `wages ${money(sc.wages)} are paid when you start`;
+  $('undoBtn2').disabled = !G.undo.length;
+  setText('oHint', BHINTS[G.btool]);
+}
+function drawPlanGhost() {
+  for (const r of regs) { ctx.fillStyle = 'rgba(29,122,60,.35)'; ctx.fillRect(r.px * C + 1, r.py * C + 1, C - 2, C - 2); }
+  const d = G.bdrag;
+  if (d) { ghostRect(d.gx, d.gy, d.w, d.h, d.ok, d.kind === 'reg'); return; }
+  if (!G.hover || G.line) return;
+  const [wx, wy] = G.hover, t = G.btool;
+  if (BUILD[t]) {
+    const [w, h] = buildSize(t), [gx, gy] = ghostAt(wx, wy, w, h);
+    ghostRect(gx, gy, w, h, canPut(t, gx, gy, w, h) && G.money >= BUILD[t].cost, t === 'reg', t !== 'reg' ? CATS[G.bcat].color : null);
+  } else if (t === 'guard') {
+    ctx.strokeStyle = guardSpotOk(wx, wy) ? 'rgba(36,99,201,.8)' : 'rgba(224,38,27,.8)'; ctx.lineWidth = 1;
+    ctx.beginPath(); ctx.arc(wx, wy, calmR(), 0, 6.2832); ctx.stroke();
+  } else if (t === 'rail' || t === 'line') {
+    const [x, y] = cellAt(wx, wy);
+    ctx.strokeStyle = canRail(x, y) ? 'rgba(227,177,0,.95)' : 'rgba(224,38,27,.8)'; ctx.lineWidth = 1;
+    ctx.strokeRect(x * C + 0.5, y * C + 0.5, C - 1, C - 1);
+  } else {
+    const gi = (t === 'move' || t === 'bulldoze') ? hitGuard(wx, wy) : -1;
+    const ri = gi < 0 && t !== 'paint' ? hitReg(wx, wy) : -1;
+    const si = gi < 0 && ri < 0 && t !== 'cashier' ? hitShelf(wx, wy) : -1;
+    ctx.lineWidth = 2; ctx.strokeStyle = t === 'bulldoze' ? '#e0261b' : '#1c1e21';
+    if (gi >= 0) { ctx.beginPath(); ctx.arc(guards[gi].x, guards[gi].y, 9, 0, 6.2832); ctx.stroke(); }
+    else if (ri >= 0) { const r = regs[ri]; ctx.strokeRect(r.x * C - 2, r.y * C - 2, r.w * C + 4, r.h * C + 4); }
+    else if (si >= 0) { const s = shelves[si]; ctx.strokeRect(s.x * C - 2, s.y * C - 2, s.w * C + 4, s.h * C + 4); }
+  }
+}
+function ghostRect(gx, gy, w, h, ok, isReg, col) {
+  ctx.fillStyle = ok ? 'rgba(29,122,60,.30)' : 'rgba(224,38,27,.35)';
+  ctx.fillRect(gx * C, gy * C, w * C, h * C);
+  if (col) { ctx.globalAlpha = 0.55; ctx.fillStyle = col; ctx.fillRect(gx * C + 2, gy * C + 2, w * C - 4, h * C - 4); ctx.globalAlpha = 1; }
+  ctx.strokeStyle = ok ? '#1d7a3c' : '#e0261b'; ctx.lineWidth = 1.5;
+  ctx.strokeRect(gx * C, gy * C, w * C, h * C);
+  if (isReg) ctx.strokeRect((gx + 2) * C + 1, (gy + 2) * C + 1, C - 2, C - 2);
 }
 
 // ---------- register tape ----------
 function logLine(left, right = '', cls = '') {
-  G.tape.unshift({ tm: fmtClock(G.clock).replace(' AM', 'a').replace(' PM', 'p'), left, right, cls });
+  G.tape.unshift({ tm: G.phase === 'plan' ? 'plan' : fmtClock(G.clock).replace(' AM', 'a').replace(' PM', 'p'), left, right, cls });
   if (G.tape.length > 50) G.tape.length = 50;
   G.tapeDirty = true;
 }
@@ -421,15 +935,15 @@ function flushSales() {
 function zoneName(x, y) {
   const cy = y / C, cx = x / C;
   if (cy > STORE_BOTTOM + 1) return 'LOT';
-  if (cy >= 78) return 'DOORS';
-  for (const s of shelves) if (s.pallet && cx > s.x - 4 && cx < s.x + s.w + 4 && cy > s.y - 4 && cy < s.y + s.h + 4) return 'TVS';
-  if (cy >= 61) return 'CHECKOUT';
-  if (cy < 10) return 'BACK';
-  if (cy >= 55) return 'FRONT';
-  const L = [6, 12, 18, 24, 30, 36, 62, 68, 74, 80, 86, 92];
-  let best = 0, bd = 1e9;
-  L.forEach((sx, k) => { const d = Math.abs(cx - (sx + 1)); if (d < bd) { bd = d; best = k; } });
-  return `AISLE ${best + 1}`;
+  if (cy >= 80) return 'DOORS';
+  for (const r of regs) if (Math.abs(cx - (r.x + 1)) < 5 && cy > r.y - 3 && cy < r.y + r.h + 3) return 'CHECKOUT';
+  let best = null, bd = 1e9;
+  for (const sh of shelves) {
+    const dx = Math.max(sh.x - cx, 0, cx - (sh.x + sh.w)), dy = Math.max(sh.y - cy, 0, cy - (sh.y + sh.h)), d = dx * dx + dy * dy;
+    if (d < bd) { bd = d; best = sh; }
+  }
+  if (best && bd < 64) return best.pallet && best.cat === 0 ? 'TVS' : CATS[best.cat].name.toUpperCase();
+  return 'FLOOR';
 }
 function mkShelf(x, y, w, h, cat, max, pallet = false) { return { x, y, w, h, cat, stock: max, max, pallet }; }
 
@@ -477,7 +991,7 @@ function computeField(fi) {
   const pass = fi === F_EXIT ? passOut : passIn;
   hs = 0;
   const seed = (x, y) => { if (x < 0 || y < 0 || x >= GW || y >= GH) return; const i = idx(x, y); if (!pass[i] || f[i] === 0) return; f[i] = 0; hpush(i, 0); };
-  if (fi < 5) {
+  if (fi < CATS.length) {
     for (const s of shelves) {
       if (s.cat !== fi || s.stock <= 0) continue;
       for (let x = s.x; x < s.x + s.w; x++) { seed(x, s.y - 1); seed(x, s.y + s.h); }
@@ -510,6 +1024,7 @@ function computeField(fi) {
 function catStock(c) { let s = 0; for (const sh of shelves) if (sh.cat === c) s += sh.stock; return s; }
 function pickDesire() {
   const ws = CATS.map((c, i) => {
+    if (!carried(i)) return 0;
     let w = c.w; if (i === 0) w = 1 + 4 * G.disc;
     if (G.flash && G.flash.cat === i) w *= 5;
     return w;
@@ -529,13 +1044,14 @@ function spawn() {
   ast[i] = S_SHOP; ades[i] = pickDesire(); acol[i] = (Math.random() * PAL.length) | 0;
   atim[i] = 0; acrush[i] = 0; aval[i] = 0; aang[i] = 0; areg[i] = -1; adown[i] = 0;
   aspd[i] = 32 + Math.random() * 16; if (ades[i] === 0) aspd[i] *= 1.12;
+  if (ades[i] === 0 && has('preorder') && Math.random() < 0.3) { ast[i] = S_PAY; aval[i] = Math.round(CATS[0].price * (1 - G.disc)); }
   if (i >= hi) hi = i + 1;
   aliveCount++;
 }
 function despawn(i) { ast[i] = S_FREE; free.push(i); aliveCount--; }
 function spawnRate() {
-  const mult = (0.35 + 1.5 * G.disc) * CR.crowd;
-  if (G.phase === 'prep') return 7.5 * mult;
+  const dr = G.disc / 0.5, mult = 1.1 * (dr < 1 ? dr ** 3 : dr ** 2) * CR.crowd * crowdMul();
+  if (G.phase === 'prep') return 7.5 * mult / crowdMul() * Math.min(crowdMul(), 1.2);
   const h = (G.clock - 300) / 60;
   let b = h < 1 ? 5.2 : h < 3 ? 3.6 : h < 5 ? 2.9 : 2.5;
   if (h > 8) b *= 1 + 0.18 * (h - 8);
@@ -548,7 +1064,10 @@ function spawnRate() {
 // ---------- events ----------
 function runEvent(kind) {
   if (kind === 'flash') {
-    const c = 1 + ((Math.random() * 4) | 0);
+    const opts = [];
+    for (let k = 1; k < CATS.length; k++) if (carried(k)) opts.push(k);
+    if (!opts.length) { runEvent('influencer'); return; }
+    const c = opts[(Math.random() * opts.length) | 0];
     G.flash = { cat: c, until: G.clock + 30 };
     toast(`Flash sale on ${CATS[c].name.toLowerCase()} for 30 minutes`);
     logLine(`** FLASH SALE ${CATS[c].name.toUpperCase()} **`, '', 'ev');
@@ -557,10 +1076,13 @@ function runEvent(kind) {
     toast('Somebody is livestreaming from the parking lot');
     logLine('** LIVESTREAM IN LOT **', '', 'ev');
   } else if (kind === 'truck') {
-    for (const s of shelves) if (s.pallet) s.stock = s.max;
+    const tvp = shelves.filter(sh => sh.pallet && sh.cat === 0);
+    if (!tvp.length) { runEvent('influencer'); return; }
+    const n = tvp.reduce((a, sh) => a + sh.max - sh.stock, 0);
+    for (const sh of tvp) sh.stock = sh.max;
     dirty[0] = true; G.tvAlert = 0;
     toast('Truck at the dock. TV pallets restocked free');
-    logLine('TRUCK: 36 TVS RECEIVED', '$0.00', 'ev');
+    logLine(`TRUCK: ${n} TVS RECEIVED`, '$0.00', 'ev');
   } else if (kind === 'jam') {
     const open = regs.filter(r => regOpen(r));
     if (open.length > 1) {
@@ -578,7 +1100,7 @@ function step(dt) {
   G.clock += dt * (G.phase === 'prep' ? 1 : 2);
   if (G.phase === 'prep' && G.clock >= 300) openDoors();
   if (G.phase === 'open') {
-    if (!G.endless && G.clock >= 780) { endGame(true); return; }
+    if (G.clock >= 780) { endGame(true); return; }
     if (G.clock >= G.nextEvent) {
       runEvent(G.events.length ? G.events.shift() : ['flash', 'influencer', 'truck', 'jam'][(Math.random() * 4) | 0]);
       G.nextEvent = G.clock + (G.endless ? 60 : 70 + Math.random() * 15);
@@ -590,7 +1112,7 @@ function step(dt) {
 
   const mask = regs.map(r => regOpen(r) ? 1 : 0).join('');
   if (mask !== G.lastRegMask) { G.lastRegMask = mask; dirty[F_PAY] = true; }
-  for (let f = 0; f < 7; f++) if (dirty[f]) computeField(f);
+  for (let f = 0; f < NF; f++) if (dirty[f]) computeField(f);
 
   if (aliveCount < 2300) {
     G.spawnAcc += spawnRate() * dt;
@@ -598,7 +1120,7 @@ function step(dt) {
   }
 
   const outsideY = (STORE_BOTTOM + 2) * C;
-  const rushMul = G.rushT > 0 ? 1.2 : 1;
+  const rushMul = G.rushT > 0 ? 1.2 : 1, cr2 = calmR() ** 2, allCalm = G.simT < G.calmUntil, wm = waitMul();
   for (let i = 0; i < hi; i++) {
     const s = ast[i]; if (!s) continue;
     apx[i] = ax[i]; apy[i] = ay[i]; apress[i] = 0;
@@ -642,11 +1164,11 @@ function step(dt) {
     // speed
     let sp = aspd[i] * rushMul;
     if (aang[i]) sp *= 1.25;
-    if (!G.doorsOpen && ay[i] > outsideY - C) sp *= CR.wait;
-    let calm = false;
-    for (let g = 0; g < guards.length; g++) {
+    if (!G.doorsOpen && ay[i] > outsideY - C) sp *= wm;
+    let calm = allCalm;
+    if (!calm) for (let g = 0; g < guards.length; g++) {
       const gd = guards[g], ddx = ax[i] - gd.x, ddy = ay[i] - gd.y;
-      if (ddx * ddx + ddy * ddy < 40 * 40) { calm = true; break; }
+      if (ddx * ddx + ddy * ddy < cr2) { calm = true; break; }
     }
     if (calm) sp *= 0.55;
     let vx = 0, vy = 0;
@@ -683,7 +1205,7 @@ function step(dt) {
       const j = g.rev;
       if (ast[j] !== S_DOWN || Math.hypot(ax[j] - g.x, ay[j] - g.y) > 34) { g.rev = -1; g.revT = 0; continue; }
       g.revT += dt;
-      if (g.revT >= 3) { ast[j] = S_LEAVE; acrush[j] = 0; aang[j] = 0; g.rev = -1; g.revT = 0; }
+      if (g.revT >= reviveT()) { ast[j] = S_LEAVE; acrush[j] = 0; aang[j] = 0; g.rev = -1; g.revT = 0; }
     } else {
       let bestD = 34 * 34, bj = -1;
       for (let j = 0; j < hi; j++) {
@@ -695,6 +1217,17 @@ function step(dt) {
     }
   }
 
+  if (has('runners') && G.phase === 'open') {
+    G.runT += dt;
+    if (G.runT >= 0.5) {
+      G.runT = 0;
+      const low = shelves.filter(sh => sh.stock < sh.max);
+      if (low.length) {
+        const sh = low[(Math.random() * low.length) | 0], u = unitCost(sh.cat);
+        if (G.money >= u) { if (sh.stock === 0) dirty[sh.cat] = true; sh.stock++; G.money -= u; }
+      }
+    }
+  }
   for (const r of regs) if (r.busy >= 0 && ast[r.busy] !== S_PAYING) r.busy = -1;
   for (let i = G.floats.length - 1; i >= 0; i--) { const f = G.floats[i]; f.t += dt; f.y -= dt * 14; if (f.t > 1.4) G.floats.splice(i, 1); }
   for (let i = G.rings.length - 1; i >= 0; i--) { const r = G.rings[i]; r.t += dt; if (r.t > 1.2) G.rings.splice(i, 1); }
@@ -793,6 +1326,7 @@ function tryGrab(i, cx, cy) {
     if (si < 0) continue;
     const s = shelves[si];
     if (s.cat !== want || s.stock <= 0) continue;
+    if (Math.random() > Math.max(0.1, Math.min(1, 2.2 * (G.disc - 0.15)))) { ast[i] = S_LEAVE; return; }
     s.stock--;
     if (s.stock === 0) dirty[want] = true;
     aval[i] = Math.round(CATS[want].price * (1 - G.disc));
@@ -813,12 +1347,11 @@ function lostShopper(i) {
   if (instock.length && Math.random() < 0.6) ades[i] = instock[(Math.random() * instock.length) | 0];
   else ast[i] = S_LEAVE;
 }
-const PAY_TIME = 1.0;
 function tryPay(i, cx, cy) {
   for (let r = 0; r < regs.length; r++) {
     const g = regs[r];
     if (Math.abs(g.px - cx) > 1 || Math.abs(g.py - cy) > 1) continue;
-    if (regOpen(g) && g.busy < 0) { g.busy = i; areg[i] = r; ast[i] = S_PAYING; atim[i] = PAY_TIME; return true; }
+    if (regOpen(g) && g.busy < 0) { g.busy = i; areg[i] = r; ast[i] = S_PAYING; atim[i] = payTime(); return true; }
   }
   return false;
 }
@@ -826,6 +1359,7 @@ function finishPay(i, r) {
   G.money += aval[i]; G.revenue += aval[i]; G.served++;
   r.busy = -1; ast[i] = S_LEAVE; aang[i] = 0;
   const c = ades[i];
+  G.cogs += unitCost(c);
   if (c === 0) logLine(CATS[0].sku, money2(aval[i]));
   else { G.agg[c][0]++; G.agg[c][1] += aval[i]; }
   if (Math.random() < 0.3 || aval[i] >= 250) G.floats.push({ x: (r.px + 1) * C, y: r.py * C, txt: '+$' + aval[i], col: '#1d7a3c', t: 0 });
@@ -841,7 +1375,7 @@ function knockDown(i) {
   const zn = zoneName(ax[i], ay[i]), top = G.tape[0], tm = fmtClock(G.clock);
   if (top && top.zone === zn && top.at === tm) { top.left = `INCIDENTS #${top.first}-${G.trampled} ${zn}`; G.tapeDirty = true; }
   else { logLine(`INCIDENT #${G.trampled} ${zn}`, '', 'bad'); Object.assign(G.tape[0], { zone: zn, at: tm, first: G.trampled }); }
-  if (G.trampled >= TRAMPLE_LIMIT) endGame(false);
+  if (G.trampled >= tLimit()) endGame(false);
 }
 function openDoors() {
   if (G.doorsOpen) return;
@@ -854,42 +1388,6 @@ function openDoors() {
   toast('Doors are open. Here they come');
   refreshHUD(true);
 }
-function endGame(won) {
-  G.phase = 'over';
-  flushSales();
-  const profit = G.money - START_CASH;
-  const stamp = $('stamp');
-  let lead;
-  if (won) {
-    $('endTitle').textContent = 'End of shift report';
-    $('endSub').textContent = 'Store #0417 · Black Friday · filed by night crew';
-    stamp.textContent = 'SURVIVED'; stamp.className = 'stamp ok';
-    lead = G.trampled === 0 ? 'Not one person went down. Corporate wants to know how.' : `The doors stayed open until 1:00 PM. ${G.trampled} people went down on your watch.`;
-  } else {
-    $('endTitle').textContent = 'Notice of closure';
-    $('endSub').textContent = 'Office of the fire marshal · store #0417';
-    stamp.textContent = 'CLOSED'; stamp.className = 'stamp closed';
-    lead = G.endless
-      ? `You ran overtime until ${fmtClock(G.clock)} before the fire marshal pulled the plug.`
-      : `${TRAMPLE_LIMIT} people trampled. The store is closed for the rest of the day.`;
-  }
-  $('endLead').textContent = lead;
-  $('eTime').textContent = fmtClock(G.clock);
-  $('eTr').textContent = G.trampled;
-  $('eProfit').textContent = money(profit);
-  $('eServed').textContent = G.served;
-  let grade = 'F';
-  if (won || G.endless) {
-    grade = G.trampled === 0 ? 'A+' : G.trampled < 10 ? 'A' : G.trampled < 25 ? 'B' : G.trampled < 50 ? 'C' : 'D';
-    if (profit < 0 && grade !== 'D') grade = grade === 'A+' ? 'A' : String.fromCharCode(grade.charCodeAt(0) + 1);
-  }
-  $('eGrade').textContent = grade;
-  $('endless').hidden = !won;
-  logLine(won ? 'SHIFT END' : 'CLOSED BY FIRE MARSHAL', fmtClock(G.clock), won ? 'ev' : 'bad');
-  ovEnd.hidden = false;
-  refreshHUD(true);
-}
-
 // ---------- tools ----------
 function cellAt(wx, wy) { return [Math.floor(wx / C), Math.floor(wy / C)]; }
 function canRail(x, y) {
@@ -963,7 +1461,7 @@ function restock(si) {
   const unit = Math.round(CATS[s.cat].price * 0.35);
   const n = Math.min(miss, Math.floor(G.money / unit));
   if (n <= 0) { noCash(); return; }
-  s.stock += n; G.money -= n * unit; G.spent += n * unit; dirty[s.cat] = true;
+  s.stock += n; G.money -= n * unit; dirty[s.cat] = true;
   if (s.cat === 0 && catStock(0) > 1) G.tvAlert = 0;
   floatAt(s, `-$${n * unit}`, '#b0170e');
   logLine(`RESTOCK ${n} ${CATS[s.cat].name.toUpperCase()}`, '-' + money2(n * unit));
@@ -991,7 +1489,7 @@ function noCash() { const n = performance.now(); if (n - lastNoCash > 1500) { la
 // ---------- undo ----------
 // Undo within 10 seconds of play gives all the money back; after that it pays back like Remove does.
 const UNDO_GRACE = 10;
-function pushUndo(a) { a.at = G.simT; G.undo.push(a); if (G.undo.length > 60) G.undo.shift(); $('undoBtn').disabled = false; }
+function pushUndo(a) { a.at = G.simT; G.undo.push(a); if (G.undo.length > 60) G.undo.shift(); $('undoBtn').disabled = false; $('undoBtn2').disabled = false; }
 function undo() {
   if (!G || G.phase === 'over' || !ovTitle.hidden) return;
   if (G.drag || G.painting || G.line) return;
@@ -1019,13 +1517,13 @@ function undo() {
       guards.splice(k, 1);
       const back = full ? a.cost : Math.round(a.cost / 2);
       pay(back);
-      logLine('UNDO GUARD', '+' + money2(back));
+      logLine('UNDO GUARD', back ? '+' + money2(back) : '');
     }
   } else if (a.t === 'guardDel') {
     if (G.money < a.refund) { noCash(); G.undo.push(a); return; }
     a.g.rev = -1; a.g.revT = 0;
     guards.push(a.g); pay(-a.refund);
-    logLine('UNDO SEND HOME', '-' + money2(a.refund));
+    logLine('UNDO SEND HOME', a.refund ? '-' + money2(a.refund) : '');
   } else if (a.t === 'guardMove') {
     if (guards.includes(a.g)) { a.g.x = a.fx; a.g.y = a.fy; a.g.rev = -1; }
     logLine('UNDO MOVE GUARD');
@@ -1040,7 +1538,7 @@ function undo() {
   } else if (a.t === 'restock') {
     const s = shelves[a.si], k = Math.min(a.n, s.stock);
     const back = Math.round(k * a.unit * (full ? 1 : 0.5));
-    s.stock -= k; dirty[s.cat] = true; pay(back);
+    s.stock -= k; dirty[s.cat] = true; G.money += back;
     logLine(`UNDO RESTOCK x${k}`, '+' + money2(back));
   } else if (a.t === 'regOpen') {
     const r = regs[a.ri];
@@ -1049,11 +1547,14 @@ function undo() {
     const back = full ? a.cost : Math.round(a.cost / 2);
     pay(back);
     logLine(`UNDO CASHIER LANE ${a.ri + 1}`, '+' + money2(back));
+  } else if (a.t[0] === 'b') {
+    undoBuild(a);
   } else if (a.t === 'regClose') {
     regs[a.ri].open = true;
     logLine(`UNDO LANE ${a.ri + 1} CLOSED`);
   }
   tone(660, 0.07, 'triangle', 0.03, 440);
+  if (G.phase === 'plan') commitPlan();
   refreshHUD(true);
 }
 
@@ -1085,6 +1586,7 @@ cv.addEventListener('pointerdown', e => {
   cv.setPointerCapture(e.pointerId);
   const [wx, wy] = toWorld(e);
   G.hover = [wx, wy];
+  if (G.phase === 'plan') { planDown(wx, wy); return; }
   if (G.phase === 'prep') {
     const si = hitShelf(wx, wy, 2);
     if (si >= 0 && shelves[si].pallet) {
@@ -1133,6 +1635,7 @@ cv.addEventListener('pointermove', e => {
   if (!G) return;
   const [wx, wy] = toWorld(e);
   G.hover = [wx, wy];
+  if (G.phase === 'plan' && G.bdrag) { planDragMove(wx, wy); return; }
   if (G.drag && G.drag.kind === 'pallet') {
     G.drag.gx = Math.round((wx - G.drag.offX) / C); G.drag.gy = Math.round((wy - G.drag.offY) / C);
     G.drag.ok = validPallet(G.drag.si, G.drag.gx, G.drag.gy);
@@ -1151,6 +1654,7 @@ cv.addEventListener('pointermove', e => {
 });
 function endPointer() {
   if (!G) return;
+  if (G.bdrag) planDrop();
   if (G.drag && G.drag.kind === 'pallet') {
     const d = G.drag, s = shelves[d.si];
     if (d.ok && (d.gx !== s.x || d.gy !== s.y) && G.phase === 'prep') {
@@ -1169,7 +1673,12 @@ function endPointer() {
   }
   if (G.painted) {
     G.painted = false; rebuildGrids();
-    const st = G.stroke, n = st ? st.cells.length : 0;
+    const st = G.stroke;
+    if (G.phase === 'plan' && st && st.mode === 'rail' && st.cells.length) {
+      const prob = layoutProblem();
+      if (prob) { for (const i of st.cells) bar[i] = 0; G.money += st.cells.length * RAIL_COST; G.spent -= st.cells.length * RAIL_COST; st.cells.length = 0; rebuildGrids(); toast(prob, true); }
+    }
+    const n = st ? st.cells.length : 0;
     if (st && n) {
       if (st.mode === 'rail') logLine(`QUEUE RAIL x${n}`, '-' + money2(n * RAIL_COST));
       else logLine(`RAIL REMOVED x${n}`, '+' + money2(n * RAIL_COST / 2));
@@ -1177,6 +1686,7 @@ function endPointer() {
     }
   }
   G.stroke = null; G.drag = null; G.painting = null;
+  if (G.phase === 'plan') commitPlan();
 }
 cv.addEventListener('pointerup', endPointer);
 cv.addEventListener('pointercancel', endPointer);
@@ -1271,8 +1781,9 @@ function drawStatic() {
   for (let x = 2; x <= 98; x += 4) { g.beginPath(); g.moveTo(x * C + 0.5, 2 * C); g.lineTo(x * C + 0.5, STORE_BOTTOM * C); g.stroke(); }
   for (let y = 2; y <= STORE_BOTTOM; y += 4) { g.beginPath(); g.moveTo(2 * C, y * C + 0.5); g.lineTo(98 * C, y * C + 0.5); g.stroke(); }
   // entrance mats
-  g.fillStyle = '#4a4d52'; g.fillRect(41 * C, 80 * C, 18 * C, 7 * C);
-  g.fillStyle = 'rgba(255,255,255,.06)'; for (let y = 80 * C + 2; y < 87 * C; y += 3) g.fillRect(41 * C + 2, y, 18 * C - 4, 1);
+  const [dm0, dm1] = doorRange(), mw = (dm1 - dm0 + 3) * C;
+  g.fillStyle = '#4a4d52'; g.fillRect((dm0 - 1) * C, 80 * C, mw, 7 * C);
+  g.fillStyle = 'rgba(255,255,255,.06)'; for (let y = 80 * C + 2; y < 87 * C; y += 3) g.fillRect((dm0 - 1) * C + 2, y, mw - 4, 1);
   for (const ex of [6, 86]) { g.fillStyle = '#4a4d52'; g.fillRect(ex * C, 83 * C, 8 * C, 4 * C); }
   // walls
   for (let y = 0; y < GH; y++) for (let x = 0; x < GW; x++) {
@@ -1301,17 +1812,23 @@ function drawStatic() {
     g.fillStyle = '#1f3d8a'; g.fillRect(x - w / 2, y - 6, w, 12);
     g.fillStyle = '#fff'; g.fillText(txt, x, y + 0.5);
   };
-  hang('TOYS', 22 * C, 7 * C); hang('LAPTOPS', 78 * C, 7 * C);
-  hang('HEADPHONES', 22 * C, 32.5 * C); hang('CONSOLES', 78 * C, 32.5 * C);
-  hang('CHECKOUT', 50 * C, 61 * C);
+  for (let c = 0; c < CATS.length; c++) {
+    const ss = shelves.filter(sh => sh.cat === c && !sh.pallet);
+    if (!ss.length) continue;
+    let x0 = 1e9, x1 = -1e9, y0 = 1e9;
+    for (const sh of ss) { x0 = Math.min(x0, sh.x); x1 = Math.max(x1, sh.x + sh.w); y0 = Math.min(y0, sh.y); }
+    hang(CATS[c].name.toUpperCase(), (x0 + x1) / 2 * C, Math.max(3.4, y0 - 2.4) * C);
+  }
+  if (regs.length) hang('CHECKOUT', 50 * C, (Math.min(...regs.map(r => r.y)) - 2) * C);
   // gondola shelving
   for (const s of shelves) {
     if (s.pallet) continue;
     const x = s.x * C, y = s.y * C, w = s.w * C, h = s.h * C;
     g.fillStyle = 'rgba(0,0,0,.16)'; g.fillRect(x + 2, y + 2, w, h);
     g.fillStyle = '#8d939b'; g.fillRect(x, y, w, h);
-    g.fillStyle = '#6f757d'; g.fillRect(x + w / 2 - 0.5, y, 1, h);
-    g.fillStyle = '#c8261c'; g.fillRect(x, y - 2, w, 2); g.fillRect(x, y + h, w, 2);
+    g.fillStyle = '#6f757d';
+    if (s.h >= s.w) { g.fillRect(x + w / 2 - 0.5, y, 1, h); g.fillStyle = '#c8261c'; g.fillRect(x, y - 2, w, 2); g.fillRect(x, y + h, w, 2); }
+    else { g.fillRect(x, y + h / 2 - 0.5, w, 1); g.fillStyle = '#c8261c'; g.fillRect(x - 2, y, 2, h); g.fillRect(x + w, y, 2, h); }
   }
   G.tStatic = false;
 }
@@ -1352,15 +1869,24 @@ function render() {
       continue;
     }
     // boxes face both aisles, so stock sits on either side of the gondola spine
-    const slot = (s.h * C - 2) / Math.ceil(s.max / 2);
-    const hw = s.w * C / 2;
-    for (let k = 0; k < s.stock; k++) {
+    const vert = s.h >= s.w, slot = ((vert ? s.h : s.w) * C - 2) / Math.ceil(s.max / 2);
+    const hw = (vert ? s.w : s.h) * C / 2;
+    const shown = G.phase === 'plan' ? s.max : s.stock;
+    for (let k = 0; k < shown; k++) {
       const side = k & 1, row = k >> 1;
-      const bx = s.x * C + (side ? hw + 0.5 : 1), by = s.y * C + 1 + row * slot + 0.4;
-      ctx.fillStyle = col; ctx.fillRect(bx, by, hw - 1.5, slot - 1);
-      ctx.fillStyle = 'rgba(0,0,0,.18)'; ctx.fillRect(bx, by + slot - 2, hw - 1.5, 1);
+      ctx.globalAlpha = k < s.stock ? 1 : 0.3;
+      if (vert) {
+        const bx = s.x * C + (side ? hw + 0.5 : 1), by = s.y * C + 1 + row * slot + 0.4;
+        ctx.fillStyle = col; ctx.fillRect(bx, by, hw - 1.5, slot - 1);
+        ctx.fillStyle = 'rgba(0,0,0,.18)'; ctx.fillRect(bx, by + slot - 2, hw - 1.5, 1);
+      } else {
+        const bx = s.x * C + 1 + row * slot + 0.4, by = s.y * C + (side ? hw + 0.5 : 1);
+        ctx.fillStyle = col; ctx.fillRect(bx, by, slot - 1, hw - 1.5);
+        ctx.fillStyle = 'rgba(0,0,0,.18)'; ctx.fillRect(bx + slot - 2, by, 1, hw - 1.5);
+      }
     }
-    if (s.stock === 0) {
+    ctx.globalAlpha = 1;
+    if (s.stock === 0 && G.phase !== 'plan') {
       ctx.fillStyle = '#fff'; ctx.fillRect(s.x * C - 1, s.y * C + s.h * C / 2 - 5, s.w * C + 2, 10);
       ctx.fillStyle = '#c8261c'; ctx.font = `700 7px ${SIGN}`; ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
       ctx.fillText('OUT', s.x * C + s.w * C / 2, s.y * C + s.h * C / 2 + 0.5);
@@ -1377,8 +1903,14 @@ function render() {
     ctx.fillRect(x + w / 2 - 3, y - 5, 6, 4);
     ctx.fillStyle = '#fff'; ctx.font = `700 6px ${SIGN}`; ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
     ctx.fillText(String(ri + 1), x + w / 2, y - 3);
+    if (!open) {
+      ctx.save(); ctx.translate(x + w / 2, y + h / 2 - 2); ctx.rotate(-Math.PI / 2);
+      ctx.fillStyle = '#c8261c'; ctx.fillRect(-14, -4, 28, 8);
+      ctx.fillStyle = '#fff'; ctx.font = `700 6.5px ${SIGN}`; ctx.fillText(r.broken > G.clock ? 'BROKEN' : 'CLOSED', 0, 0.4);
+      ctx.restore();
+    }
     if (r.busy >= 0) {
-      const t = 1 - Math.max(0, atim[r.busy]) / PAY_TIME;
+      const t = 1 - Math.max(0, atim[r.busy]) / payTime();
       ctx.fillStyle = '#58f0c2'; ctx.fillRect(x + 3, y + h - 10, (w - 6) * t, 5);
     }
   }
@@ -1406,7 +1938,7 @@ function render() {
   ctx.fill();
   // sliding glass doors
   {
-    const x0 = 42 * C, x1 = 58 * C, y0 = STORE_BOTTOM * C + 3, h = 2 * C - 6, half = (x1 - x0) / 2;
+    const [dr0, dr1] = doorRange(), x0 = dr0 * C, x1 = (dr1 + 1) * C, y0 = STORE_BOTTOM * C + 3, h = 2 * C - 6, half = (x1 - x0) / 2;
     const shut = 1 - G.doorAnim;
     ctx.fillStyle = '#35383c'; ctx.fillRect(x0 - 2, y0 - 1, 2, h + 2); ctx.fillRect(x1, y0 - 1, 2, h + 2);
     ctx.fillStyle = 'rgba(170,210,226,.8)';
@@ -1464,7 +1996,7 @@ function render() {
   }
   // guards in navy with a high-vis vest stripe
   for (const g of guards) {
-    ctx.fillStyle = 'rgba(36,99,201,.08)'; ctx.beginPath(); ctx.arc(g.x, g.y, 40, 0, 6.2832); ctx.fill();
+    ctx.fillStyle = 'rgba(36,99,201,.08)'; ctx.beginPath(); ctx.arc(g.x, g.y, calmR(), 0, 6.2832); ctx.fill();
     ctx.setLineDash([3, 3]); ctx.strokeStyle = 'rgba(36,99,201,.55)'; ctx.lineWidth = 1; ctx.stroke(); ctx.setLineDash([]);
   }
   for (const g of guards) {
@@ -1474,7 +2006,7 @@ function render() {
     ctx.fillStyle = '#111'; ctx.beginPath(); ctx.arc(g.x, g.y, 2.4, 0, 6.2832); ctx.fill();
     if (g.rev >= 0) {
       ctx.strokeStyle = '#1d7a3c'; ctx.lineWidth = 2;
-      ctx.beginPath(); ctx.arc(ax[g.rev], ay[g.rev], 7, -1.5708, -1.5708 + 6.2832 * (g.revT / 3)); ctx.stroke();
+      ctx.beginPath(); ctx.arc(ax[g.rev], ay[g.rev], 7, -1.5708, -1.5708 + 6.2832 * (g.revT / reviveT())); ctx.stroke();
     }
   }
   // floats
@@ -1507,6 +2039,8 @@ function render() {
     ctx.fillStyle = G.drag.ok ? 'rgba(95,211,138,.25)' : 'rgba(255,59,48,.3)';
     ctx.fillRect(G.drag.gx * C - 2, G.drag.gy * C - 2, s.w * C + 4, s.h * C + 4);
     drawPallet(s, G.drag.gx, G.drag.gy, 0.85);
+  } else if (G.phase === 'plan') {
+    drawPlanGhost();
   } else if (G.hover && G.phase !== 'over' && ovTitle.hidden) {
     const [wx, wy] = G.hover;
     if (G.tool === 'rail' || G.tool === 'line') {
@@ -1515,12 +2049,19 @@ function render() {
       ctx.strokeRect(x * C + 0.5, y * C + 0.5, C - 1, C - 1);
     } else if (G.tool === 'guard' && hitGuard(wx, wy) < 0) {
       ctx.strokeStyle = guardSpotOk(wx, wy) ? 'rgba(74,168,255,.8)' : 'rgba(255,59,48,.8)'; ctx.lineWidth = 1;
-      ctx.beginPath(); ctx.arc(wx, wy, 40, 0, 6.2832); ctx.stroke();
+      ctx.beginPath(); ctx.arc(wx, wy, calmR(), 0, 6.2832); ctx.stroke();
       ctx.beginPath(); ctx.arc(wx, wy, 6, 0, 6.2832); ctx.stroke();
     } else if (G.tool === 'manage') {
       const ri = hitReg(wx, wy), si = ri < 0 ? hitShelf(wx, wy) : -1;
       ctx.strokeStyle = 'rgba(255,201,60,.95)'; ctx.lineWidth = 1.5;
-      if (ri >= 0) { const r = regs[ri]; ctx.strokeRect(r.x * C - 2, r.y * C - 2, r.w * C + 4, r.h * C + 4); }
+      if (ri >= 0) {
+        const r = regs[ri]; ctx.strokeRect(r.x * C - 2, r.y * C - 2, r.w * C + 4, r.h * C + 4);
+        const lbl = r.open ? 'Click to close lane' : `Click to open lane: $${CASHIER_COST}`;
+        ctx.font = `700 12px ${SIGN}`; ctx.textAlign = 'left'; ctx.textBaseline = 'middle';
+        const tw = ctx.measureText(lbl).width + 10, lx = Math.min(r.x * C + r.w * C + 4, WW - tw - 2), ly = r.y * C - 12;
+        ctx.fillStyle = '#1c1e21'; ctx.fillRect(lx, ly - 8, tw, 16);
+        ctx.fillStyle = '#fff'; ctx.fillText(lbl, lx + 5, ly + 0.5);
+      }
       else if (si >= 0) { const s = shelves[si]; ctx.strokeRect(s.x * C - 2, s.y * C - 2, s.w * C + 4, s.h * C + 4); }
     }
   }
@@ -1541,10 +2082,19 @@ function drawPallet(s, gx, gy, alpha) {
     const c = k % cols, r = (k / cols) | 0;
     const bx = x + 2 + c * cw2, by = y + 2 + r * ch2;
     ctx.fillStyle = '#b8895a'; ctx.fillRect(bx + 0.4, by + 0.4, cw2 - 0.8, ch2 - 0.8);
-    ctx.fillStyle = '#1b2733'; ctx.fillRect(bx + 1.6, by + 1.6, cw2 - 3.2, ch2 - 4);
-    ctx.fillStyle = '#4aa3d8'; ctx.fillRect(bx + 2.2, by + 2.2, cw2 - 4.4, 1);
+    if (s.cat === 0) {
+      ctx.fillStyle = '#1b2733'; ctx.fillRect(bx + 1.6, by + 1.6, cw2 - 3.2, ch2 - 4);
+      ctx.fillStyle = '#4aa3d8'; ctx.fillRect(bx + 2.2, by + 2.2, cw2 - 4.4, 1);
+    } else { ctx.fillStyle = CATS[s.cat].color; ctx.fillRect(bx + 1.6, by + 1.6, cw2 - 3.2, ch2 - 3.2); }
   }
-  if (s.stock === 0) {
+  {
+    const lbl = s.cat === 0 ? 'TVs' : CATS[s.cat].name.toUpperCase();
+    ctx.font = `700 7px ${SIGN}`; ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+    const tw = ctx.measureText(lbl).width + 6;
+    ctx.fillStyle = '#c8261c'; ctx.fillRect(x + w / 2 - tw / 2, y - 9, tw, 8);
+    ctx.fillStyle = '#fff'; ctx.fillText(lbl, x + w / 2, y - 4.6);
+  }
+  if (s.stock === 0 && G.phase !== 'plan') {
     ctx.fillStyle = '#c8261c'; ctx.fillRect(x, y + h / 2 - 4, w, 8);
     ctx.fillStyle = '#fff'; ctx.font = `700 6.5px ${SIGN}`; ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
     ctx.fillText('SOLD OUT', x + w / 2, y + h / 2 + 0.3);
@@ -1575,15 +2125,21 @@ function refreshHUD(force) {
   const now = performance.now();
   if (!force && now - hudT < 150) return;
   hudT = now;
-  setText('clock', fmtClock(G.clock));
-  setText('phase', G.phase === 'prep' ? 'DOORS 5:00' : G.phase === 'over' ? 'CLOSED' : G.endless ? 'OVERTIME' : 'CLOSE 1:00');
+  const plan = G.phase === 'plan';
+  setText('clock', plan ? `YEAR ${K.year}` : fmtClock(G.clock));
+  setText('phase', plan ? 'BACK OFFICE' : G.phase === 'prep' ? 'DOORS 5:00' : G.phase === 'over' ? 'CLOSED' : 'CLOSE 1:00');
+  setText('cashLbl', plan ? 'BANK' : 'CASH');
   setText('cash', money(G.money));
+  setText('tDate', `BLACK FRIDAY ${blackFriday(2025 + K.year - (G.phase === 'over' ? 1 : 0))}`);
+  const lim = `Fire marshal<br>closes at ${tLimit()}`;
+  if ($('limitLbl').innerHTML !== lim) $('limitLbl').innerHTML = lim;
   const digits = String(Math.min(999, G.trampled)).padStart(3, '0');
   const cells = $('flip').children;
   for (let k = 0; k < 3; k++) if (cells[k].textContent !== digits[k]) cells[k].textContent = digits[k];
   setText('tSales', money2(G.revenue));
-  setText('tSpent', money2(Math.max(0, G.spent)));
-  setText('tProfit', (G.money < START_CASH ? '-' : '') + money2(G.money - START_CASH));
+  const pr = plan ? 0 : shiftProfit();
+  setText('tSpent', money2(Math.max(0, G.cogs + G.wages + G.spent)));
+  setText('tProfit', (pr < 0 ? '-' : '') + money2(pr));
   setText('tServed', String(G.served));
   let inside = 0;
   const yIn = STORE_BOTTOM * C;
@@ -1601,7 +2157,14 @@ function refreshHUD(force) {
   setText('speedBtn', `${G.speed}×`);
   setText('gCost', '$' + guardCost());
   $('undoBtn').disabled = !G.undo.length || G.phase === 'over';
-  updateHint();
+  const cb = $('calmBtn');
+  cb.hidden = !has('pa') || plan;
+  if (!cb.hidden) {
+    const wait = Math.ceil(G.calmReady - G.simT);
+    cb.disabled = wait > 0 || G.phase !== 'open';
+    cb.querySelector('small').textContent = G.simT < G.calmUntil ? 'announcing now' : wait > 0 ? `ready in ${wait} s` : 'everyone slows for 12 s';
+  }
+  if (!plan) updateHint();
 }
 
 // ---------- audio ----------
@@ -1625,18 +2188,52 @@ $('undoBtn').addEventListener('click', () => undo());
 $('pauseBtn').addEventListener('click', () => { G.paused = !G.paused; refreshHUD(true); });
 $('speedBtn').addEventListener('click', () => { G.speed = G.speed === 1 ? 2 : G.speed === 2 ? 3 : 1; refreshHUD(true); });
 $('soundBtn').addEventListener('click', e => { muted = !muted; e.currentTarget.textContent = muted ? 'Sound off' : 'Sound on'; });
-$('startBtn').addEventListener('click', () => {
+function clockIn() {
   try { actx = actx || new (window.AudioContext || window.webkitAudioContext)(); actx.resume(); } catch (e) {}
-  ovTitle.hidden = true; newGame(); setTool(G.tool);
+  ovTitle.hidden = true;
+  saveCareer();
+  enterPlanning();
+}
+$('startBtn').addEventListener('click', clockIn);
+$('newBtn').addEventListener('click', e => {
+  const b = e.currentTarget;
+  if (!b.dataset.sure) { b.dataset.sure = '1'; b.querySelector('b').textContent = `Erase year ${K.year}?`; b.querySelector('small').textContent = 'click again to start over'; return; }
+  K = makeCareer(); clockIn();
 });
-$('againBtn').addEventListener('click', () => { ovEnd.hidden = true; newGame(); setTool(G.tool); });
-$('endless').addEventListener('click', () => { ovEnd.hidden = true; G.endless = true; G.phase = 'open'; G.nextEvent = G.clock + 30; refreshHUD(true); });
+$('nextBtn').addEventListener('click', () => { if (K.over) K = makeCareer(); saveCareer(); enterPlanning(); });
+$('calmBtn').addEventListener('click', () => {
+  if (!G || G.phase !== 'open' || G.simT < G.calmReady) return;
+  G.calmUntil = G.simT + 12; G.calmReady = G.simT + 45;
+  toast('Attention shoppers: please walk, there is plenty for everyone');
+  logLine('PA: CALM ANNOUNCEMENT', '', 'ev');
+  refreshHUD(true);
+});
+$('office').addEventListener('click', e => {
+  const b = e.target.closest('button');
+  if (!b || !G || G.phase !== 'plan') return;
+  if (b.dataset.btool) { G.btool = b.dataset.btool; renderOffice(); }
+  else if (b.dataset.cat) { G.bcat = +b.dataset.cat; renderOffice(); }
+  else if (b.dataset.tab) { G.tab = b.dataset.tab; renderOffice(); }
+  else if (b.dataset.up) buyUpgrade(b.dataset.up);
+  else if (b.dataset.prod) buyProduct(+b.dataset.prod);
+  else if (b.id === 'rotBtn') { G.brot = !G.brot; renderOffice(); }
+  else if (b.id === 'undoBtn2') undo();
+  else if (b.id === 'shiftBtn') startShift();
+});
 window.addEventListener('keydown', e => {
   if (!G || e.target.tagName === 'INPUT' && e.target.type !== 'range') return;
   const k = e.key.toLowerCase();
   if ((e.ctrlKey || e.metaKey) && k === 'z') { e.preventDefault(); if (!e.shiftKey) undo(); return; }
   if (e.ctrlKey || e.metaKey || e.altKey) return;
   if (k === 'escape' && G.line) { G.line = null; G.stroke = null; return; }
+  if (G.phase === 'plan') {
+    if (k === 'r') {
+      const d = G.bdrag;
+      if (d && d.kind === 'shelf') { [d.w, d.h] = [d.h, d.w]; planDragMove(G.hover[0], G.hover[1]); }
+      else { G.brot = !G.brot; renderOffice(); }
+    }
+    return;
+  }
   if (k === '1') setTool('rail'); else if (k === '2') setTool('line'); else if (k === '3') setTool('guard'); else if (k === '4') setTool('erase'); else if (k === '5') setTool('manage');
   else if (k === ' ') { if (ovTitle.hidden && G.phase !== 'over') { G.paused = !G.paused; refreshHUD(true); } e.preventDefault(); }
   else if (k === 'f') { G.speed = G.speed === 1 ? 2 : G.speed === 2 ? 3 : 1; refreshHUD(true); }
@@ -1648,7 +2245,7 @@ let last = performance.now(), acc = 0;
 const DT = 1 / 60;
 function frame(now) {
   const el = Math.min(0.1, (now - last) / 1000); last = now;
-  if (G && ovTitle.hidden && G.phase !== 'over' && !G.paused) {
+  if (G && ovTitle.hidden && (G.phase === 'prep' || G.phase === 'open') && !G.paused) {
     acc += el * G.speed;
     let n = 0;
     while (acc >= DT && n < 8) { step(DT); acc -= DT; n++; if (G.phase === 'over') break; }
@@ -1657,12 +2254,16 @@ function frame(now) {
   if (G) { render(); refreshHUD(false); }
   requestAnimationFrame(frame);
 }
-newGame();
+const saved = loadCareer();
+K = saved || makeCareer();
+discEl.value = K.disc || 50; $('discLbl').textContent = `${discEl.value}% OFF`;
+if (saved && (saved.year > 1 || saved.history.length)) {
+  $('startBtn').querySelector('b').textContent = `Continue: year ${K.year}`;
+  $('startBtn').querySelector('small').textContent = `bank ${money(K.bank)}`;
+  $('newBtn').hidden = false;
+}
+startAttract();
 setTool('rail');
-// attract mode: let a crowd gather behind the title card
-for (let i = 0; i < 160; i++) spawn();
-for (let i = 0; i < 240; i++) step(DT);
-G.clock = 260; G.trampled = 0;
 resize();
 requestAnimationFrame(frame);
 })();
