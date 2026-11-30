@@ -102,6 +102,8 @@ canvas{display:block;touch-action:none;cursor:crosshair}
 .key.red{background:var(--brand);border-color:#7c140e;color:#fff;min-width:130px}
 .key.red small{color:#ffd9d5}
 .key.red:disabled{background:#8d918a;border-color:#6c6f69;cursor:default}
+.key.undo{background:#e3e4df}
+.key.undo:disabled{opacity:.5;cursor:default}
 .key.mini{min-width:0;padding:5px 9px 4px;font-weight:600;font-size:14px;text-transform:uppercase}
 .side{display:flex;align-items:center;gap:10px;margin-left:auto;flex-wrap:wrap}
 .minikeys{display:flex;gap:6px}
@@ -180,7 +182,7 @@ canvas{display:block;touch-action:none;cursor:crosshair}
   .key{min-width:0;padding:5px 8px 4px}
   .key b{font-size:14px}
   .key small{font-size:10.5px}
-  .keys{display:grid;grid-template-columns:repeat(4,1fr);width:100%}
+  .keys{display:grid;grid-template-columns:repeat(3,1fr);width:100%}
   .tag input{width:110px}
   .tag b{font-size:26px}
   .side{margin-left:0}
@@ -236,9 +238,11 @@ canvas{display:block;touch-action:none;cursor:crosshair}
   <footer class="pos">
     <div class="keys" role="group" aria-label="Tools">
       <button class="key" data-tool="rail" aria-pressed="true"><b>Queue rail</b><small>$8 a section</small></button>
+      <button class="key" data-tool="line" aria-pressed="false"><b>Straight rail</b><small>drag a line</small></button>
       <button class="key" data-tool="guard" aria-pressed="false"><b>Guard</b><small id="gCost">$500</small></button>
       <button class="key" data-tool="erase" aria-pressed="false"><b>Remove</b><small>half back</small></button>
       <button class="key" data-tool="manage" aria-pressed="false"><b>Manage</b><small>restock · tills</small></button>
+      <button class="key undo" id="undoBtn" title="Undo (Ctrl+Z)"><b>Undo</b><small>Ctrl+Z</small></button>
     </div>
     <label class="tag" for="disc">
       <span class="hole"></span>
@@ -391,7 +395,7 @@ function newGame() {
     speed: 1, paused: false, endless: false, tool: G ? G.tool : 'rail',
     spawnAcc: 0, flash: null, burstUntil: 0, nextEvent: 0, events: [], floats: [], rings: [],
     drag: null, painting: null, hover: null, lastRegMask: '', tvAlert: 0, saleSnd: 0,
-    tStatic: true, simT: 0, agg: CATS.map(() => [0, 0]), aggFlush: 300, tape: [], tapeDirty: true, railStroke: 0,
+    tStatic: true, simT: 0, agg: CATS.map(() => [0, 0]), aggFlush: 300, tape: [], tapeDirty: true, undo: [], stroke: null, line: null,
   };
   const evs = ['flash', 'influencer', 'truck', 'jam', 'flash', 'influencer'];
   for (let i = evs.length - 1; i > 0; i--) { const j = (Math.random() * (i + 1)) | 0; [evs[i], evs[j]] = [evs[j], evs[i]]; }
@@ -896,20 +900,34 @@ function canRail(x, y) {
   return true;
 }
 function paintRail(x, y) {
-  if (!canRail(x, y)) return;
-  if (G.money < RAIL_COST) { noCash(); return; }
-  bar[idx(x, y)] = 1; phys[idx(x, y)] = 1; G.money -= RAIL_COST; G.spent += RAIL_COST; G.painted = true; G.railStroke++;
+  if (!canRail(x, y)) return false;
+  if (G.money < RAIL_COST) { noCash(); return false; }
+  const i = idx(x, y);
+  bar[i] = 1; phys[i] = 1; G.money -= RAIL_COST; G.spent += RAIL_COST; G.painted = true;
+  if (G.stroke) G.stroke.cells.push(i);
+  return true;
 }
 function eraseRail(x, y) {
   if (x < 0 || y < 0 || x >= GW || y >= GH) return;
   const i = idx(x, y); if (!bar[i]) return;
-  bar[i] = 0; phys[i] = 0; G.money += RAIL_COST / 2; G.spent -= RAIL_COST / 2; G.painted = true; G.railStroke--;
+  bar[i] = 0; phys[i] = 0; G.money += RAIL_COST / 2; G.spent -= RAIL_COST / 2; G.painted = true;
+  if (G.stroke) G.stroke.cells.push(i);
 }
 function lineCells(x0, y0, x1, y1, fn) {
   const dx = Math.abs(x1 - x0), dy = -Math.abs(y1 - y0), sx = x0 < x1 ? 1 : -1, sy = y0 < y1 ? 1 : -1;
   let err = dx + dy;
   for (;;) { fn(x0, y0); if (x0 === x1 && y0 === y1) break; const e2 = 2 * err; if (e2 >= dy) { err += dy; x0 += sx; } if (e2 <= dx) { err += dx; y0 += sy; } }
 }
+// straight rail snaps to across, down or 45 degrees unless Shift is held
+function snapLine(x0, y0, x1, y1, free) {
+  if (free) return [x1, y1];
+  const dx = x1 - x0, dy = y1 - y0, ax = Math.abs(dx), ay = Math.abs(dy);
+  if (ax > 2 * ay) return [x1, y0];
+  if (ay > 2 * ax) return [x0, y1];
+  const d = Math.max(ax, ay);
+  return [x0 + Math.sign(dx) * d, y0 + Math.sign(dy) * d];
+}
+function lineList(l) { const out = []; lineCells(l.x0, l.y0, l.x1, l.y1, (x, y) => out.push([x, y])); return out; }
 function hitGuard(wx, wy) { for (let g = guards.length - 1; g >= 0; g--) if (Math.hypot(guards[g].x - wx, guards[g].y - wy) < 12) return g; return -1; }
 function hitShelf(wx, wy, pad = 4) {
   for (let s = shelves.length - 1; s >= 0; s--) { const sh = shelves[s];
@@ -941,7 +959,7 @@ function validPallet(si, gx, gy) {
 }
 function restock(si) {
   const s = shelves[si], miss = s.max - s.stock;
-  if (miss <= 0) { floatAt(s, 'Full', '#9aa1b8'); return; }
+  if (miss <= 0) { floatAt(s, 'Full', '#55595f'); return; }
   const unit = Math.round(CATS[s.cat].price * 0.35);
   const n = Math.min(miss, Math.floor(G.money / unit));
   if (n <= 0) { noCash(); return; }
@@ -949,6 +967,7 @@ function restock(si) {
   if (s.cat === 0 && catStock(0) > 1) G.tvAlert = 0;
   floatAt(s, `-$${n * unit}`, '#b0170e');
   logLine(`RESTOCK ${n} ${CATS[s.cat].name.toUpperCase()}`, '-' + money2(n * unit));
+  pushUndo({ t: 'restock', si, n, unit });
 }
 function floatAt(s, txt, col) { G.floats.push({ x: (s.x + s.w / 2) * C, y: s.y * C, txt, col, t: 0 }); }
 function toggleReg(ri) {
@@ -958,17 +977,89 @@ function toggleReg(ri) {
     G.money -= CASHIER_COST; G.spent += CASHIER_COST; r.open = true;
     G.floats.push({ x: (r.x + 1) * C, y: r.y * C, txt: `-$${CASHIER_COST}`, col: '#b0170e', t: 0 });
     logLine(`CASHIER LANE ${ri + 1}`, '-' + money2(CASHIER_COST));
+    pushUndo({ t: 'regOpen', ri, cost: CASHIER_COST });
   } else {
     if (regs.filter(q => q.open).length <= 1) { toast('Keep at least one lane open', true); return; }
     r.open = false;
     logLine(`LANE ${ri + 1} CLOSED`);
+    pushUndo({ t: 'regClose', ri });
   }
 }
 let lastNoCash = 0;
 function noCash() { const n = performance.now(); if (n - lastNoCash > 1500) { lastNoCash = n; toast('Not enough cash in the drawer', true); } }
 
+// ---------- undo ----------
+// Undo within 10 seconds of play gives all the money back; after that it pays back like Remove does.
+const UNDO_GRACE = 10;
+function pushUndo(a) { a.at = G.simT; G.undo.push(a); if (G.undo.length > 60) G.undo.shift(); $('undoBtn').disabled = false; }
+function undo() {
+  if (!G || G.phase === 'over' || !ovTitle.hidden) return;
+  if (G.drag || G.painting || G.line) return;
+  const a = G.undo.pop();
+  if (!a) { toast('Nothing to undo'); return; }
+  const full = G.simT - a.at <= UNDO_GRACE;
+  const pay = v => { G.money += v; G.spent -= v; };
+  if (a.t === 'rail') {
+    let n = 0;
+    for (const i of a.cells) if (bar[i]) { bar[i] = 0; n++; }
+    const back = n * (full ? RAIL_COST : RAIL_COST / 2);
+    pay(back); rebuildGrids();
+    logLine(`UNDO RAIL x${n}`, '+' + money2(back));
+  } else if (a.t === 'erase') {
+    const half = RAIL_COST / 2;
+    const ok = a.cells.filter(i => !bar[i] && canRail(i % GW, (i / GW) | 0));
+    const n = Math.min(ok.length, Math.floor(G.money / half));
+    if (n < ok.length) noCash();
+    for (let k = 0; k < n; k++) bar[ok[k]] = 1;
+    pay(-n * half); rebuildGrids();
+    logLine(`UNDO REMOVE RAIL x${n}`, '-' + money2(n * half));
+  } else if (a.t === 'guardAdd') {
+    const k = guards.indexOf(a.g);
+    if (k >= 0) {
+      guards.splice(k, 1);
+      const back = full ? a.cost : Math.round(a.cost / 2);
+      pay(back);
+      logLine('UNDO GUARD', '+' + money2(back));
+    }
+  } else if (a.t === 'guardDel') {
+    if (G.money < a.refund) { noCash(); G.undo.push(a); return; }
+    a.g.rev = -1; a.g.revT = 0;
+    guards.push(a.g); pay(-a.refund);
+    logLine('UNDO SEND HOME', '-' + money2(a.refund));
+  } else if (a.t === 'guardMove') {
+    if (guards.includes(a.g)) { a.g.x = a.fx; a.g.y = a.fy; a.g.rev = -1; }
+    logLine('UNDO MOVE GUARD');
+  } else if (a.t === 'pallet') {
+    if (G.phase !== 'prep') { toast('The doors are open, so the pallets stay put'); return; }
+    const s = shelves[a.si];
+    const tx = s.x, ty = s.y;
+    s.x = a.fx; s.y = a.fy;
+    if (!validPallet(a.si, a.fx, a.fy)) { s.x = tx; s.y = ty; toast('Something is in the way of that pallet spot'); return; }
+    rebuildGrids();
+    logLine('UNDO MOVE TVS');
+  } else if (a.t === 'restock') {
+    const s = shelves[a.si], k = Math.min(a.n, s.stock);
+    const back = Math.round(k * a.unit * (full ? 1 : 0.5));
+    s.stock -= k; dirty[s.cat] = true; pay(back);
+    logLine(`UNDO RESTOCK x${k}`, '+' + money2(back));
+  } else if (a.t === 'regOpen') {
+    const r = regs[a.ri];
+    if (regs.filter(q => q.open).length <= 1) { toast('Keep at least one lane open', true); return; }
+    r.open = false;
+    const back = full ? a.cost : Math.round(a.cost / 2);
+    pay(back);
+    logLine(`UNDO CASHIER LANE ${a.ri + 1}`, '+' + money2(back));
+  } else if (a.t === 'regClose') {
+    regs[a.ri].open = true;
+    logLine(`UNDO LANE ${a.ri + 1} CLOSED`);
+  }
+  tone(660, 0.07, 'triangle', 0.03, 440);
+  refreshHUD(true);
+}
+
 const HINTS = {
   rail: 'Drag on the floor or the lot to put up queue rail. People walk around it, so you can build lines.',
+  line: 'Press where the rail starts and let go where it ends. It snaps across, down or at 45 degrees. Hold Shift for any angle, press Esc to cancel.',
   guard: 'Click to post a guard. Everyone near a guard slows down, and guards help trampled people up. Drag one to move it. Each guard costs $150 more than the last.',
   erase: 'Click a guard to send them home, or drag over rail to take it down. You get half back.',
   manage: `Click a shelf to restock it at 35% of the ticket price. Click a register to put a cashier on it ($${CASHIER_COST}) or close it.`,
@@ -979,7 +1070,7 @@ function setTool(t) {
   updateHint();
 }
 function updateHint() {
-  let h = HINTS[G.tool];
+  let h = HINTS[G.tool] + ' Ctrl+Z undoes your last move.';
   if (G.phase === 'prep') h = 'Doors are still locked, so you can drag the TV pallets (the flashing ones) anywhere. ' + h;
   if (hintEl.textContent !== h) hintEl.textContent = h;
 }
@@ -1003,26 +1094,34 @@ cv.addEventListener('pointerdown', e => {
     }
   }
   const [cx, cy] = cellAt(wx, wy);
-  if (G.tool === 'rail') { G.painting = { mode: 'rail', lx: cx, ly: cy }; paintRail(cx, cy); }
-  else if (G.tool === 'erase') {
+  if (G.tool === 'rail') {
+    G.stroke = { mode: 'rail', cells: [] };
+    G.painting = { mode: 'rail', lx: cx, ly: cy }; paintRail(cx, cy);
+  } else if (G.tool === 'line') {
+    G.line = { x0: cx, y0: cy, x1: cx, y1: cy };
+  } else if (G.tool === 'erase') {
     const g = hitGuard(wx, wy);
     if (g >= 0) {
-      guards.splice(g, 1);
+      const gd = guards.splice(g, 1)[0];
       const back = Math.round(guardCost() / 2);
       G.money += back; G.spent -= back;
       logLine('GUARD SENT HOME', '+' + money2(back));
+      pushUndo({ t: 'guardDel', g: gd, refund: back });
       return;
     }
+    G.stroke = { mode: 'erase', cells: [] };
     G.painting = { mode: 'erase', lx: cx, ly: cy }; eraseRail(cx, cy);
   } else if (G.tool === 'guard') {
     const g = hitGuard(wx, wy);
-    if (g >= 0) { G.drag = { kind: 'guard', g }; return; }
+    if (g >= 0) { G.drag = { kind: 'guard', g, fx: guards[g].x, fy: guards[g].y }; return; }
     if (!guardSpotOk(wx, wy)) return;
     const cost = guardCost();
     if (G.money < cost) { noCash(); return; }
     G.money -= cost; G.spent += cost;
-    guards.push({ x: wx, y: wy, rev: -1, revT: 0 });
+    const gd = { x: wx, y: wy, rev: -1, revT: 0 };
+    guards.push(gd);
     logLine(`GUARD #${guards.length} ${zoneName(wx, wy)}`, '-' + money2(cost));
+    pushUndo({ t: 'guardAdd', g: gd, cost });
   } else if (G.tool === 'manage') {
     const ri = hitReg(wx, wy);
     if (ri >= 0) { toggleReg(ri); return; }
@@ -1035,11 +1134,14 @@ cv.addEventListener('pointermove', e => {
   const [wx, wy] = toWorld(e);
   G.hover = [wx, wy];
   if (G.drag && G.drag.kind === 'pallet') {
-    const s = shelves[G.drag.si];
     G.drag.gx = Math.round((wx - G.drag.offX) / C); G.drag.gy = Math.round((wy - G.drag.offY) / C);
     G.drag.ok = validPallet(G.drag.si, G.drag.gx, G.drag.gy);
   } else if (G.drag && G.drag.kind === 'guard') {
-    const g = guards[G.drag.g]; if (g && guardSpotOk(wx, wy)) { g.x = wx; g.y = wy; g.rev = -1; }
+    const g = guards[G.drag.g]; if (g && guardSpotOk(wx, wy)) { g.x = wx; g.y = wy; g.rev = -1; G.drag.moved = true; }
+  } else if (G.line) {
+    const [cx, cy] = cellAt(wx, wy);
+    const [x1, y1] = snapLine(G.line.x0, G.line.y0, cx, cy, e.shiftKey);
+    G.line.x1 = Math.max(0, Math.min(GW - 1, x1)); G.line.y1 = Math.max(0, Math.min(GH - 1, y1));
   } else if (G.painting) {
     const [cx, cy] = cellAt(wx, wy);
     const p = G.painting;
@@ -1051,19 +1153,34 @@ function endPointer() {
   if (!G) return;
   if (G.drag && G.drag.kind === 'pallet') {
     const d = G.drag, s = shelves[d.si];
-    if (d.ok && (d.gx !== s.x || d.gy !== s.y) && G.phase === 'prep') { s.x = d.gx; s.y = d.gy; rebuildGrids(); }
+    if (d.ok && (d.gx !== s.x || d.gy !== s.y) && G.phase === 'prep') {
+      pushUndo({ t: 'pallet', si: d.si, fx: s.x, fy: s.y });
+      s.x = d.gx; s.y = d.gy; rebuildGrids();
+    }
+  }
+  if (G.drag && G.drag.kind === 'guard' && G.drag.moved) {
+    const g = guards[G.drag.g];
+    if (g) pushUndo({ t: 'guardMove', g, fx: G.drag.fx, fy: G.drag.fy });
+  }
+  if (G.line) {
+    G.stroke = { mode: 'rail', cells: [] };
+    for (const [x, y] of lineList(G.line)) paintRail(x, y);
+    G.line = null;
   }
   if (G.painted) {
     G.painted = false; rebuildGrids();
-    const n = G.railStroke; G.railStroke = 0;
-    if (n > 0) logLine(`QUEUE RAIL x${n}`, '-' + money2(n * RAIL_COST));
-    else if (n < 0) logLine(`RAIL REMOVED x${-n}`, '+' + money2(-n * RAIL_COST / 2));
+    const st = G.stroke, n = st ? st.cells.length : 0;
+    if (st && n) {
+      if (st.mode === 'rail') logLine(`QUEUE RAIL x${n}`, '-' + money2(n * RAIL_COST));
+      else logLine(`RAIL REMOVED x${n}`, '+' + money2(n * RAIL_COST / 2));
+      pushUndo({ t: st.mode, cells: st.cells.slice() });
+    }
   }
-  G.drag = null; G.painting = null;
+  G.stroke = null; G.drag = null; G.painting = null;
 }
 cv.addEventListener('pointerup', endPointer);
 cv.addEventListener('pointercancel', endPointer);
-cv.addEventListener('pointerleave', () => { if (G && !G.painting && !G.drag) G.hover = null; });
+cv.addEventListener('pointerleave', () => { if (G && !G.painting && !G.drag && !G.line) G.hover = null; });
 
 // ---------- rendering ----------
 const staticCv = document.createElement('canvas');
@@ -1370,14 +1487,29 @@ function render() {
   }
   ctx.globalAlpha = 1;
   // previews
-  if (G.drag && G.drag.kind === 'pallet') {
+  if (G.line) {
+    const cells = lineList(G.line);
+    let n = 0;
+    for (const [x, y] of cells) {
+      const ok = canRail(x, y); if (ok) n++;
+      ctx.fillStyle = ok ? 'rgba(227,177,0,.55)' : 'rgba(224,38,27,.45)';
+      ctx.fillRect(x * C + 1, y * C + 1, C - 2, C - 2);
+    }
+    const ex = (G.line.x1 + 0.5) * C, ey = (G.line.y1 + 0.5) * C;
+    const label = `${n} x $${RAIL_COST} = $${n * RAIL_COST}`;
+    ctx.font = `700 15px ${SIGN}`; ctx.textAlign = 'left'; ctx.textBaseline = 'middle';
+    const tw = ctx.measureText(label).width + 12;
+    const lx = Math.min(ex + 10, WW - tw - 2), ly = Math.max(12, ey - 16);
+    ctx.fillStyle = n * RAIL_COST > G.money ? '#e0261b' : '#1c1e21'; ctx.fillRect(lx, ly - 10, tw, 20);
+    ctx.fillStyle = '#fff'; ctx.fillText(label, lx + 5, ly + 0.5);
+  } else if (G.drag && G.drag.kind === 'pallet') {
     const s = shelves[G.drag.si];
     ctx.fillStyle = G.drag.ok ? 'rgba(95,211,138,.25)' : 'rgba(255,59,48,.3)';
     ctx.fillRect(G.drag.gx * C - 2, G.drag.gy * C - 2, s.w * C + 4, s.h * C + 4);
     drawPallet(s, G.drag.gx, G.drag.gy, 0.85);
   } else if (G.hover && G.phase !== 'over' && ovTitle.hidden) {
     const [wx, wy] = G.hover;
-    if (G.tool === 'rail') {
+    if (G.tool === 'rail' || G.tool === 'line') {
       const [x, y] = cellAt(wx, wy);
       ctx.strokeStyle = canRail(x, y) ? 'rgba(255,201,60,.9)' : 'rgba(255,59,48,.8)'; ctx.lineWidth = 1;
       ctx.strokeRect(x * C + 0.5, y * C + 0.5, C - 1, C - 1);
@@ -1468,6 +1600,7 @@ function refreshHUD(force) {
   setText('pauseBtn', G.paused ? 'Resume' : 'Pause');
   setText('speedBtn', `${G.speed}×`);
   setText('gCost', '$' + guardCost());
+  $('undoBtn').disabled = !G.undo.length || G.phase === 'over';
   updateHint();
 }
 
@@ -1488,6 +1621,7 @@ function tone(freq, dur, type, vol, slide) {
 document.querySelectorAll('.key[data-tool]').forEach(b => b.addEventListener('click', () => setTool(b.dataset.tool)));
 discEl.addEventListener('input', () => { G.disc = +discEl.value / 100; $('discLbl').textContent = `${discEl.value}% OFF`; });
 $('openBtn').addEventListener('click', () => { if (G.phase === 'prep') openDoors(); });
+$('undoBtn').addEventListener('click', () => undo());
 $('pauseBtn').addEventListener('click', () => { G.paused = !G.paused; refreshHUD(true); });
 $('speedBtn').addEventListener('click', () => { G.speed = G.speed === 1 ? 2 : G.speed === 2 ? 3 : 1; refreshHUD(true); });
 $('soundBtn').addEventListener('click', e => { muted = !muted; e.currentTarget.textContent = muted ? 'Sound off' : 'Sound on'; });
@@ -1500,7 +1634,10 @@ $('endless').addEventListener('click', () => { ovEnd.hidden = true; G.endless = 
 window.addEventListener('keydown', e => {
   if (!G || e.target.tagName === 'INPUT' && e.target.type !== 'range') return;
   const k = e.key.toLowerCase();
-  if (k === '1') setTool('rail'); else if (k === '2') setTool('guard'); else if (k === '3') setTool('erase'); else if (k === '4') setTool('manage');
+  if ((e.ctrlKey || e.metaKey) && k === 'z') { e.preventDefault(); if (!e.shiftKey) undo(); return; }
+  if (e.ctrlKey || e.metaKey || e.altKey) return;
+  if (k === 'escape' && G.line) { G.line = null; G.stroke = null; return; }
+  if (k === '1') setTool('rail'); else if (k === '2') setTool('line'); else if (k === '3') setTool('guard'); else if (k === '4') setTool('erase'); else if (k === '5') setTool('manage');
   else if (k === ' ') { if (ovTitle.hidden && G.phase !== 'over') { G.paused = !G.paused; refreshHUD(true); } e.preventDefault(); }
   else if (k === 'f') { G.speed = G.speed === 1 ? 2 : G.speed === 2 ? 3 : 1; refreshHUD(true); }
   else if (k === 'o' && G.phase === 'prep' && ovTitle.hidden) openDoors();
