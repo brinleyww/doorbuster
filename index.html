@@ -1,0 +1,1534 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Doorbuster</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:ital,wght@0,500;0,600;0,800;1,800&family=Caveat:wght@600&family=Courier+Prime:wght@400;700&family=VT323&display=swap">
+<style>
+/* Layout: store sign, register pole display and safety board across the top; the floor camera with the register tape beside it; a POS keypad along the bottom */
+:root{
+  --wall:#dfe1dc;
+  --wall-line:#cfd2cb;
+  --ink:#1c1e21;
+  --ink-2:#55595f;
+  --paper:#fbfbf8;
+  --brand:#d2261c;
+  --safety:#1d7a3c;
+  --rail:#f2c200;
+  --vfd-bg:#0c1714;
+  --vfd:#58f0c2;
+  --key:#f2f2ee;
+  --key-edge:#a5a8a1;
+  --f-sign:"Barlow Condensed","Arial Narrow","Helvetica Neue",sans-serif;
+  --f-type:"Courier Prime","Courier New",Courier,monospace;
+  --f-vfd:"VT323",ui-monospace,Consolas,monospace;
+  --f-hand:"Caveat","Segoe Print","Bradley Hand",cursive;
+  color-scheme:light;
+}
+html,body{height:100%}
+body{
+  background:var(--wall) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='120' height='96'%3E%3Cpath d='M0 47h120M0 95h120M1 0v47M61 48v47' stroke='%23cfd2cb' stroke-width='2' fill='none'/%3E%3C/svg%3E");
+  color:var(--ink);font-family:var(--f-sign);overflow:hidden;
+}
+*{box-sizing:border-box}
+[hidden]{display:none!important}
+button{font:inherit;color:inherit}
+
+.app{
+  height:100%;display:grid;gap:12px;
+  grid-template-columns:minmax(0,1fr) 250px;
+  grid-template-rows:auto minmax(0,1fr) auto;
+  grid-template-areas:"top top" "stage tape" "pos pos";
+  padding-block:10px;
+  padding-left:max(16px,env(safe-area-inset-left,0px));
+  padding-right:max(16px,env(safe-area-inset-right,0px));
+}
+
+/* top row */
+.top{grid-area:top;display:flex;align-items:stretch;gap:12px;flex-wrap:wrap}
+.sign{background:#fff;padding:6px 16px 5px;display:flex;flex-direction:column;justify-content:center;box-shadow:0 2px 0 #b9bcb5,0 6px 14px rgba(0,0,0,.12);border-top:5px solid var(--brand)}
+.sign b{font-weight:800;font-style:italic;font-size:34px;line-height:.9;color:var(--brand);letter-spacing:-.01em}
+.sign small{font-weight:600;font-size:12px;color:var(--ink-2);letter-spacing:.12em;text-transform:uppercase}
+.vfd{background:var(--vfd-bg);border:6px solid #2b2e31;border-radius:3px;padding:4px 14px;min-width:260px;display:flex;flex-direction:column;justify-content:center;box-shadow:inset 0 0 18px rgba(0,0,0,.8)}
+.vline{display:flex;justify-content:space-between;gap:18px;font-family:var(--f-vfd);font-size:26px;line-height:1;color:var(--vfd);text-shadow:0 0 6px rgba(88,240,194,.55);white-space:nowrap}
+.board{margin-left:auto;background:#fff;border:3px solid var(--safety);display:flex;flex-direction:column;min-width:290px;box-shadow:0 4px 12px rgba(0,0,0,.1)}
+.bh{background:var(--safety);color:#fff;font-weight:800;font-size:15px;letter-spacing:.18em;text-align:center;padding:2px 0}
+.bb{display:flex;align-items:center;gap:10px;padding:6px 10px}
+.bl{font-weight:600;font-size:13px;line-height:1.05;text-transform:uppercase;color:var(--ink)}
+.bl.lim{color:var(--brand);text-align:right;margin-left:auto}
+.flip{display:flex;gap:3px}
+.flip i{font-style:normal;font-family:var(--f-sign);font-weight:800;font-size:30px;line-height:1;width:24px;text-align:center;padding:2px 0;color:#fff;background:#222;border-radius:3px;background-image:linear-gradient(#2c2c2c 50%,#161616 50%);font-variant-numeric:tabular-nums}
+.board.hit .flip i{background:var(--brand);background-image:none}
+
+/* camera */
+.stage{grid-area:stage;position:relative;min-width:0;min-height:0;background:#17191c;border:8px solid #303337;border-radius:4px;box-shadow:0 6px 18px rgba(0,0,0,.18)}
+canvas{display:block;touch-action:none;cursor:crosshair}
+.cam{position:absolute;top:8px;left:10px;font-family:var(--f-vfd);font-size:18px;color:#f4f4f4;text-shadow:0 1px 2px #000;display:flex;align-items:center;gap:6px;pointer-events:none}
+.rec{width:9px;height:9px;border-radius:50%;background:#ff3326;display:inline-block;animation:blink 1.2s steps(2,start) infinite}
+@keyframes blink{to{visibility:hidden}}
+.pa{position:absolute;left:50%;bottom:calc(12px + env(safe-area-inset-bottom,0px));transform:translateX(-50%);max-width:calc(100% - 24px);background:#111;border:2px solid #333;color:#ffb21e;font-family:var(--f-vfd);font-size:22px;line-height:1.05;padding:5px 12px;text-transform:uppercase;text-shadow:0 0 5px rgba(255,178,30,.6);pointer-events:none;text-align:center}
+.pa.bad{color:#ff5a4a;text-shadow:0 0 5px rgba(255,90,74,.6)}
+
+/* register tape */
+.tape{grid-area:tape;min-height:0;background:var(--paper);font-family:var(--f-type);font-size:12.5px;line-height:1.35;color:#2a2b2d;padding:14px 14px 22px;display:flex;flex-direction:column;gap:10px;overflow:hidden;position:relative;
+  box-shadow:0 3px 10px rgba(0,0,0,.12);
+  -webkit-mask:linear-gradient(#000,#000) top/100% calc(100% - 8px) no-repeat,conic-gradient(from -45deg at bottom,#0000,#000 1deg 89deg,#0000 90deg) bottom/12px 8px repeat-x;
+  mask:linear-gradient(#000,#000) top/100% calc(100% - 8px) no-repeat,conic-gradient(from -45deg at bottom,#0000,#000 1deg 89deg,#0000 90deg) bottom/12px 8px repeat-x}
+.th{text-align:center;display:flex;flex-direction:column}
+.th b{font-size:14px}
+.tt{border-top:1px dashed #9a9b98;border-bottom:1px dashed #9a9b98;padding:6px 0;display:flex;flex-direction:column}
+.tt div,.tl{display:flex;justify-content:space-between;gap:8px}
+.tt .big{font-weight:700;font-size:14px}
+.tlog{display:flex;flex-direction:column;gap:1px;overflow:hidden;min-height:0}
+.tl span:first-child{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.tl span:last-child{flex:0 0 auto}
+.tl.ev{font-weight:700}
+.tl.bad{color:#b0170e;font-weight:700}
+.tl .tm{color:#8b8c88;margin-right:4px}
+
+/* POS keypad */
+.pos{grid-area:pos;display:flex;flex-wrap:wrap;align-items:center;gap:12px 18px;background:#c4c7c1;border:1px solid #a9aca5;border-radius:4px;padding:10px 12px;box-shadow:inset 0 1px 0 #d9dbd6}
+.keys{display:flex;gap:8px;flex-wrap:wrap}
+.key{display:flex;flex-direction:column;align-items:flex-start;justify-content:center;gap:0;min-width:104px;padding:7px 10px 6px;background:var(--key);border:1px solid #8f928b;border-bottom-width:4px;border-radius:4px;cursor:pointer;text-align:left}
+.key b{font-weight:600;font-size:17px;line-height:1.05;text-transform:uppercase;letter-spacing:.02em}
+.key small{font-family:var(--f-type);font-size:11.5px;color:var(--ink-2)}
+.key:active{transform:translateY(2px);border-bottom-width:2px;margin-top:2px}
+.key[aria-pressed="true"]{background:var(--rail);border-color:#9d7f00}
+.key:focus-visible,.tag input:focus-visible{outline:3px solid var(--ink);outline-offset:2px}
+.key.red{background:var(--brand);border-color:#7c140e;color:#fff;min-width:130px}
+.key.red small{color:#ffd9d5}
+.key.red:disabled{background:#8d918a;border-color:#6c6f69;cursor:default}
+.key.mini{min-width:0;padding:5px 9px 4px;font-weight:600;font-size:14px;text-transform:uppercase}
+.side{display:flex;align-items:center;gap:10px;margin-left:auto;flex-wrap:wrap}
+.minikeys{display:flex;gap:6px}
+.tag{position:relative;display:grid;grid-template-columns:auto auto;align-items:center;gap:0 12px;background:#fff;padding:6px 14px 6px 30px;clip-path:polygon(18px 0,100% 0,100% 100%,18px 100%,0 50%);filter:drop-shadow(0 2px 0 #9fa29b);cursor:pointer}
+.tag .hole{position:absolute;left:12px;top:50%;width:8px;height:8px;margin-top:-4px;border-radius:50%;background:#c4c7c1;box-shadow:inset 0 1px 1px rgba(0,0,0,.35)}
+.tag .tl2{font-weight:600;font-size:12px;letter-spacing:.14em;text-transform:uppercase;color:var(--ink-2)}
+.tag b{grid-row:span 2;font-weight:800;font-style:italic;font-size:34px;line-height:1;color:var(--brand);white-space:nowrap}
+.tag input{width:150px;accent-color:var(--brand);margin:0}
+.tag .tn{grid-column:1/-1;font-family:var(--f-type);font-size:11px;color:var(--ink-2)}
+#hint{flex:1 1 100%;margin:0;font-family:var(--f-type);font-size:12.5px;color:#33363a}
+.stage::after{content:"";position:absolute;inset:0;pointer-events:none;box-shadow:inset 0 0 70px rgba(0,0,0,.45)}
+
+/* desktop and tablet: the manager's station runs down the left, the camera gets the full height */
+@media (min-width:821px){
+  .app{grid-template-columns:292px minmax(0,1fr) 250px;grid-template-rows:auto minmax(0,1fr);grid-template-areas:"top stage tape" "pos stage tape";gap:12px 14px}
+  .stage{justify-self:center;width:100%;max-width:calc((100dvh - 36px) * 0.7143 + 16px)}
+  .top{flex-direction:column;flex-wrap:nowrap;gap:10px}
+  .sign{padding:8px 16px 7px}
+  .vfd{min-width:0;padding:6px 12px}
+  .vline{font-size:25px}
+  .board{margin-left:0;min-width:0}
+  .bb{justify-content:space-between}
+  .pos{flex-direction:column;flex-wrap:nowrap;align-items:stretch;align-self:stretch;gap:12px;min-height:0;overflow-y:auto}
+  .keys{display:grid;grid-template-columns:1fr 1fr}
+  .key{min-width:0}
+  .tag{grid-template-columns:1fr auto;gap:2px 10px;padding:8px 14px 8px 30px}
+  .tag b{grid-row:auto;grid-column:2;grid-row-start:1;grid-row-end:3;align-self:center}
+  .tag input{width:100%}
+  .side{margin-left:0;flex-direction:column;align-items:stretch;gap:8px}
+  .side .key.red{min-width:0}
+  .minikeys .key{flex:1 1 0;align-items:center}
+  #hint{flex:none;line-height:1.45}
+}
+@media (min-width:821px) and (max-width:1099px){
+  .app{grid-template-columns:280px minmax(0,1fr);grid-template-areas:"top stage" "pos stage"}
+  .tape{display:none}
+}
+
+/* paper sheets */
+.sheet-wrap{position:fixed;inset:0;display:flex;align-items:center;justify-content:center;padding:20px max(16px,env(safe-area-inset-left,0px));background:rgba(28,30,33,.5);z-index:20}
+.memo,.report{position:relative;width:100%;max-width:470px;max-height:100%;overflow-y:auto;background:var(--paper);color:#222;font-family:var(--f-type);font-size:14.5px;line-height:1.5;padding:30px 30px 24px;box-shadow:0 14px 40px rgba(0,0,0,.35);transform:rotate(-.7deg)}
+.memo::before{content:"";position:absolute;top:-8px;left:50%;width:120px;height:26px;margin-left:-60px;background:rgba(236,226,170,.75);transform:rotate(2deg);box-shadow:0 1px 2px rgba(0,0,0,.08)}
+.memo h1{margin:0 0 4px;font-family:var(--f-sign);font-weight:800;font-size:44px;line-height:1;letter-spacing:.04em}
+.mh{border-bottom:2px solid #222;padding-bottom:8px;margin-bottom:12px;font-size:13.5px;line-height:1.45}
+.mh b{display:inline-block;width:58px}
+.memo p{margin:0 0 10px}
+.sig{font-family:var(--f-hand);font-size:28px;line-height:1;color:#1f3d8a;transform:rotate(-3deg);display:inline-block;margin:4px 0 6px}
+.keyrow{display:flex;flex-wrap:wrap;gap:4px 14px;font-size:12.5px;color:#444;margin:6px 0 16px}
+.keyrow span{display:flex;align-items:center;gap:5px}
+.keyrow i{width:10px;height:10px;border-radius:50%;display:inline-block}
+.report h2{margin:0;font-family:var(--f-sign);font-weight:800;font-size:30px;line-height:1.05;text-transform:uppercase;text-wrap:balance}
+.report .rsub{margin:2px 0 14px;font-size:12.5px;color:#555;border-bottom:2px solid #222;padding-bottom:8px}
+.field{display:flex;align-items:baseline;gap:6px;margin:0 0 8px}
+.field span{white-space:nowrap}
+.field i{flex:1;border-bottom:1px dotted #777;transform:translateY(-4px)}
+.field b{font-family:var(--f-hand);font-size:26px;line-height:1;color:#1f3d8a;font-weight:600}
+#endLead{margin:12px 0 16px;font-size:13.5px}
+.stamp{position:absolute;right:22px;top:58px;font-family:var(--f-sign);font-weight:800;font-size:40px;letter-spacing:.06em;padding:0 10px;border:5px solid currentColor;border-radius:6px;transform:rotate(-14deg);opacity:.82;pointer-events:none}
+.stamp.closed{color:var(--brand)}
+.stamp.ok{color:var(--safety)}
+.row{display:flex;gap:10px;flex-wrap:wrap}
+.row .key{flex:1 1 auto}
+
+@media (max-width:820px){
+  .app{grid-template-columns:minmax(0,1fr);grid-template-areas:"top" "stage" "pos";gap:8px;padding-block:6px}
+  .tape,.sign{display:none}
+  .top{flex-wrap:nowrap;gap:8px}
+  .vfd{min-width:0;flex:1 1 auto;border-width:4px;padding:3px 8px}
+  .vline{font-size:20px;gap:8px}
+  .board{min-width:0;margin-left:0;flex:0 0 auto}
+  .bl{display:none}
+  .bh{font-size:11px;letter-spacing:.1em;padding:1px 6px}
+  .bb{padding:4px 6px;justify-content:center}
+  .flip i{font-size:22px;width:18px}
+  .pos{gap:8px;padding:8px}
+  .key{min-width:0;padding:5px 8px 4px}
+  .key b{font-size:14px}
+  .key small{font-size:10.5px}
+  .keys{display:grid;grid-template-columns:repeat(4,1fr);width:100%}
+  .tag input{width:110px}
+  .tag b{font-size:26px}
+  .side{margin-left:0}
+  #hint{font-size:11.5px}
+  .pa{font-size:17px}
+}
+@media (prefers-reduced-motion:reduce){.rec{animation:none}}
+</style>
+<meta name="description" content="Run a store on Black Friday. Place the TV pallets, rope off queues, post guards and keep 100 shoppers from getting trampled before 1 PM.">
+<meta property="og:title" content="Doorbuster">
+<meta property="og:description" content="How long can you survive Black Friday? A crowd-control store sim in your browser.">
+<meta property="og:type" content="website">
+<meta property="og:image" content="https://brinleyww.github.io/doorbuster/preview.png">
+<meta name="theme-color" content="#d2261c">
+<link rel="icon" href="favicon.svg" type="image/svg+xml">
+</head>
+<body>
+<div class="app">
+  <header class="top">
+    <div class="sign"><b>DOORBUSTER</b><small>Store #0417 · Route 9</small></div>
+    <div class="vfd" role="status" aria-live="off">
+      <div class="vline"><span id="clock">4:20 AM</span><span id="phase">DOORS 5:00</span></div>
+      <div class="vline"><span>CASH</span><span id="cash">$1,500</span></div>
+    </div>
+    <div class="board" id="board">
+      <div class="bh">SAFETY FIRST</div>
+      <div class="bb">
+        <span class="bl">Shoppers<br>trampled today</span>
+        <span class="flip" id="flip" aria-label="Shoppers trampled"><i>0</i><i>0</i><i>0</i></span>
+        <span class="bl lim">Fire marshal<br>closes at 100</span>
+      </div>
+    </div>
+  </header>
+
+  <div class="stage" id="stage">
+    <canvas id="cv" aria-label="Security camera view of the store and parking lot"></canvas>
+    <div class="cam"><i class="rec"></i>CAM 01 SALES FLOOR</div>
+    <div class="pa" id="toast" hidden></div>
+  </div>
+
+  <aside class="tape" aria-label="Register tape">
+    <div class="th"><b>DOORBUSTER #0417</b><span>BLACK FRIDAY 11/27/26</span></div>
+    <div class="tt">
+      <div><span>SALES</span><span id="tSales">$0.00</span></div>
+      <div><span>SPENT</span><span id="tSpent">$0.00</span></div>
+      <div class="big"><span>PROFIT</span><span id="tProfit">$0.00</span></div>
+      <div><span>CUSTOMERS</span><span id="tServed">0</span></div>
+      <div><span>IN STORE</span><span id="tInside">0</span></div>
+    </div>
+    <div class="tlog" id="tlog"></div>
+  </aside>
+
+  <footer class="pos">
+    <div class="keys" role="group" aria-label="Tools">
+      <button class="key" data-tool="rail" aria-pressed="true"><b>Queue rail</b><small>$8 a section</small></button>
+      <button class="key" data-tool="guard" aria-pressed="false"><b>Guard</b><small id="gCost">$500</small></button>
+      <button class="key" data-tool="erase" aria-pressed="false"><b>Remove</b><small>half back</small></button>
+      <button class="key" data-tool="manage" aria-pressed="false"><b>Manage</b><small>restock · tills</small></button>
+    </div>
+    <label class="tag" for="disc">
+      <span class="hole"></span>
+      <span class="tl2">Everything</span>
+      <b id="discLbl">50% OFF</b>
+      <input type="range" id="disc" min="20" max="90" step="5" value="50">
+      <span class="tn" id="discNote">More off, more people. Over 65% off loses money.</span>
+    </label>
+    <div class="side">
+      <button class="key red" id="openBtn"><b>Open doors</b><small>don't wait for 5:00</small></button>
+      <div class="minikeys">
+        <button class="key mini" id="pauseBtn">Pause</button>
+        <button class="key mini" id="speedBtn">1×</button>
+        <button class="key mini" id="soundBtn">Sound on</button>
+      </div>
+    </div>
+    <p id="hint"></p>
+  </footer>
+</div>
+
+<div class="sheet-wrap" id="ovTitle">
+  <article class="memo">
+    <h1>MEMO</h1>
+    <div class="mh">
+      <div><b>TO:</b>Night crew, store #0417</div>
+      <div><b>FROM:</b>District office</div>
+      <div><b>RE:</b>Black Friday</div>
+    </div>
+    <p>Doors open at 5:00 AM. People have been in the lot since midnight and more keep coming.</p>
+    <p>We only got 36 TVs. Before you open, drag the three TV pallets wherever you want them. Last year we put them by the front doors. Don't do that again.</p>
+    <p>You can rope off queue lanes, post guards, hire cashiers and restock. The markdown decides how many people show up.</p>
+    <p>If 100 people get trampled the fire marshal shuts us down. Keep the doors open until 1:00 PM.</p>
+    <span class="sig">R. Kessler</span>
+    <div class="keyrow">
+      <span><i style="background:#3d7bff"></i>shopper</span>
+      <span><i style="background:#ff8a00"></i>getting crushed</span>
+      <span><i style="background:#e0261b"></i>trampled</span>
+      <span><i style="background:#2463c9;box-shadow:0 0 0 2px #fff,0 0 0 3px #2463c9"></i>guard</span>
+    </div>
+    <div class="row"><button class="key red" id="startBtn"><b>Clock in</b><small>4:20 AM</small></button></div>
+  </article>
+</div>
+
+<div class="sheet-wrap" id="ovEnd" hidden>
+  <article class="report">
+    <div class="stamp closed" id="stamp">CLOSED</div>
+    <h2 id="endTitle">Notice of closure</h2>
+    <div class="rsub" id="endSub">Fire marshal · store #0417</div>
+    <div class="field"><span>Time</span><i></i><b id="eTime">-</b></div>
+    <div class="field"><span>Shoppers trampled</span><i></i><b id="eTr">0</b></div>
+    <div class="field"><span>Customers served</span><i></i><b id="eServed">0</b></div>
+    <div class="field"><span>Profit</span><i></i><b id="eProfit">$0</b></div>
+    <div class="field"><span>District grade</span><i></i><b id="eGrade">-</b></div>
+    <p id="endLead"></p>
+    <div class="row">
+      <button class="key red" id="endless" hidden><b>Stay open</b><small>overtime, no closing time</small></button>
+      <button class="key" id="againBtn"><b>Work another shift</b><small>start over at 4:20 AM</small></button>
+    </div>
+  </article>
+</div>
+
+<script>
+(() => {
+'use strict';
+// ---------- world ----------
+const C = 8, GW = 100, GH = 140, WW = GW * C, WH = GH * C, N = GW * GH;
+const INF = 1e9;
+const FLOOR = 0, WALL = 1, DOOR_IN = 2, DOOR_OUT = 3, LOT = 4, CAR = 5;
+const STORE_BOTTOM = 87;            // first wall row of the storefront
+const base = new Uint8Array(N);
+const bar = new Uint8Array(N);
+const shelfAt = new Int16Array(N);
+const regAt = new Int16Array(N);
+const phys = new Uint8Array(N);
+const passIn = new Uint8Array(N);
+const passOut = new Uint8Array(N);
+const idx = (x, y) => y * GW + x;
+
+const CATS = [
+  { name: 'TVs',        price: 600, color: '#59c6f0', w: 1,    sku: '55IN 4K TV' },
+  { name: 'Consoles',   price: 400, color: '#a98be8', w: 1,    sku: 'GAME CONSOLE' },
+  { name: 'Laptops',    price: 500, color: '#6fd8ae', w: 1,    sku: 'LAPTOP 15IN' },
+  { name: 'Toys',       price: 30,  color: '#f08cae', w: 1.25, sku: 'TOY' },
+  { name: 'Headphones', price: 90,  color: '#f2ad5c', w: 1,    sku: 'HEADPHONES' },
+];
+const PAL = ['#3d6fe0','#1d9b78','#8656d8','#d9a400','#2aa6c2','#c45fc9','#5ea836','#7c8798','#2f3b52','#b8b2a6'];
+const HAIR = ['#2a1d16','#5a3a22','#1b1b1b','#8a6a3c','#a8a39a'];
+const WARN = '#ff8a00', DOWNC = '#e0261b';
+
+let shelves = [], regs = [], guards = [];
+const fields = [];
+for (let i = 0; i < 7; i++) fields.push(new Float32Array(N));
+const dirty = new Array(7).fill(true);
+const F_PAY = 5, F_EXIT = 6;
+
+// ---------- agents ----------
+const MAXA = 2600, R = 3, D = 6, D2 = 36;
+const S_FREE = 0, S_SHOP = 1, S_GRAB = 2, S_PAY = 3, S_PAYING = 4, S_LEAVE = 5, S_DOWN = 6;
+const ax = new Float32Array(MAXA), ay = new Float32Array(MAXA);
+const avx = new Float32Array(MAXA), avy = new Float32Array(MAXA);
+const apx = new Float32Array(MAXA), apy = new Float32Array(MAXA);
+const ast = new Uint8Array(MAXA), ades = new Int8Array(MAXA), acol = new Uint8Array(MAXA);
+const atim = new Float32Array(MAXA), acrush = new Float32Array(MAXA), apress = new Float32Array(MAXA);
+const aval = new Float32Array(MAXA), aspd = new Float32Array(MAXA), aang = new Uint8Array(MAXA);
+const areg = new Int16Array(MAXA), adown = new Float32Array(MAXA), acell = new Int32Array(MAXA);
+let free = [], hi = 0, aliveCount = 0;
+const cnt = new Int32Array(N + 1), fillPos = new Int32Array(N + 1), order = new Int32Array(MAXA);
+
+// ---------- game state ----------
+let G = null;
+const DX = [1, -1, 0, 0, 1, 1, -1, -1], DY = [0, 0, 1, -1, 1, -1, 1, -1];
+const TRAMPLE_LIMIT = 100;
+const CR = { soft: 0.3, thr: 1.45, thrCalm: 2.2, rate: 2.5, crowd: 2.1, wait: 0.6, stock: 30 };
+const RAIL_COST = 8, CASHIER_COST = 400;
+const guardCost = () => 500 + 150 * guards.length;
+// parked cars in the lot: [cellX, cellY], each 3 wide x 6 deep
+const CARS = [[5,98],[9,98],[17,98],[81,98],[89,98],[93,98],[5,120],[13,120],[85,120],[93,120],[25,98],[73,120]];
+const START_CASH = 1500;
+
+function newGame() {
+  base.fill(FLOOR); bar.fill(0);
+  for (let y = 0; y < GH; y++) for (let x = 0; x < GW; x++) {
+    let t = FLOOR;
+    if (y > STORE_BOTTOM + 1) t = LOT;
+    else if (y < 2 || x < 2 || x > 97 || y >= STORE_BOTTOM) t = WALL;
+    base[idx(x, y)] = t;
+  }
+  for (let y = STORE_BOTTOM; y <= STORE_BOTTOM + 1; y++) {
+    for (let x = 42; x <= 57; x++) base[idx(x, y)] = DOOR_IN;
+    for (let x = 6; x <= 13; x++) base[idx(x, y)] = DOOR_OUT;
+    for (let x = 86; x <= 93; x++) base[idx(x, y)] = DOOR_OUT;
+  }
+  for (const [cx, cy] of CARS) for (let y = cy; y < cy + 6; y++) for (let x = cx; x < cx + 3; x++) base[idx(x, y)] = CAR;
+  shelves = [];
+  const L = [6, 12, 18, 24, 30, 36], Rr = [62, 68, 74, 80, 86, 92];
+  const st = CR.stock;
+  for (const x of L) { shelves.push(mkShelf(x, 10, 2, 21, 3, st)); shelves.push(mkShelf(x, 34, 2, 21, 4, st)); }
+  for (const x of Rr) { shelves.push(mkShelf(x, 10, 2, 21, 2, st)); shelves.push(mkShelf(x, 34, 2, 21, 1, st)); }
+  for (const x of [40, 48, 56]) shelves.push(mkShelf(x, 56, 4, 4, 0, 12, true));
+  regs = [];
+  for (const x of [8, 16, 24, 32, 66, 74, 82, 90]) {
+    regs.push({ x, y: 63, w: 2, h: 5, px: x + 2, py: 65, open: (x === 24 || x === 32 || x === 66 || x === 74), busy: -1, t: 0, broken: 0 });
+  }
+  guards = [];
+  ast.fill(0); hi = 0; aliveCount = 0; free = [];
+  for (let i = MAXA - 1; i >= 0; i--) free.push(i);
+  G = {
+    phase: 'prep', clock: 260, money: START_CASH, spent: 0, revenue: 0, trampled: 0, served: 0,
+    disc: +discEl.value / 100, doorsOpen: false, doorAnim: 0, openedAt: 0, rushT: 0,
+    speed: 1, paused: false, endless: false, tool: G ? G.tool : 'rail',
+    spawnAcc: 0, flash: null, burstUntil: 0, nextEvent: 0, events: [], floats: [], rings: [],
+    drag: null, painting: null, hover: null, lastRegMask: '', tvAlert: 0, saleSnd: 0,
+    tStatic: true, simT: 0, agg: CATS.map(() => [0, 0]), aggFlush: 300, tape: [], tapeDirty: true, railStroke: 0,
+  };
+  const evs = ['flash', 'influencer', 'truck', 'jam', 'flash', 'influencer'];
+  for (let i = evs.length - 1; i > 0; i--) { const j = (Math.random() * (i + 1)) | 0; [evs[i], evs[j]] = [evs[j], evs[i]]; }
+  G.events = evs; G.nextEvent = 350;
+  rebuildGrids();
+  logLine('SHIFT START', fmtClock(G.clock), 'ev');
+  refreshHUD(true);
+}
+
+// ---------- register tape ----------
+function logLine(left, right = '', cls = '') {
+  G.tape.unshift({ tm: fmtClock(G.clock).replace(' AM', 'a').replace(' PM', 'p'), left, right, cls });
+  if (G.tape.length > 50) G.tape.length = 50;
+  G.tapeDirty = true;
+}
+function flushSales() {
+  G.agg.forEach((a, c) => {
+    if (c === 0 || !a[0]) return;
+    logLine(`${a[0]} ${CATS[c].sku}${a[0] > 1 && c !== 4 ? 'S' : ''}`, money2(a[1]));
+    a[0] = 0; a[1] = 0;
+  });
+}
+function zoneName(x, y) {
+  const cy = y / C, cx = x / C;
+  if (cy > STORE_BOTTOM + 1) return 'LOT';
+  if (cy >= 78) return 'DOORS';
+  for (const s of shelves) if (s.pallet && cx > s.x - 4 && cx < s.x + s.w + 4 && cy > s.y - 4 && cy < s.y + s.h + 4) return 'TVS';
+  if (cy >= 61) return 'CHECKOUT';
+  if (cy < 10) return 'BACK';
+  if (cy >= 55) return 'FRONT';
+  const L = [6, 12, 18, 24, 30, 36, 62, 68, 74, 80, 86, 92];
+  let best = 0, bd = 1e9;
+  L.forEach((sx, k) => { const d = Math.abs(cx - (sx + 1)); if (d < bd) { bd = d; best = k; } });
+  return `AISLE ${best + 1}`;
+}
+function mkShelf(x, y, w, h, cat, max, pallet = false) { return { x, y, w, h, cat, stock: max, max, pallet }; }
+
+function rebuildGrids() {
+  shelfAt.fill(-1); regAt.fill(-1);
+  shelves.forEach((s, i) => { for (let y = s.y; y < s.y + s.h; y++) for (let x = s.x; x < s.x + s.w; x++) shelfAt[idx(x, y)] = i; });
+  regs.forEach((r, i) => { for (let y = r.y; y < r.y + r.h; y++) for (let x = r.x; x < r.x + r.w; x++) regAt[idx(x, y)] = i; });
+  for (let i = 0; i < N; i++) {
+    const b = base[i], occ = shelfAt[i] >= 0 || regAt[i] >= 0 || bar[i];
+    const solid = b === WALL || b === CAR || occ;
+    phys[i] = (solid || (b === DOOR_IN && !G.doorsOpen)) ? 1 : 0;
+    passIn[i] = (solid || b === DOOR_OUT) ? 0 : 1;
+    passOut[i] = (solid || b === DOOR_IN) ? 0 : 1;
+  }
+  dirty.fill(true);
+  G.tStatic = true;
+}
+
+// ---------- flow fields (Dijkstra, 8-way) ----------
+const HCAP = N * 8;
+const hIdx = new Int32Array(HCAP), hKey = new Float32Array(HCAP);
+let hs = 0;
+function hpush(i, k) {
+  let p = hs++;
+  while (p > 0) { const q = (p - 1) >> 1; if (hKey[q] <= k) break; hKey[p] = hKey[q]; hIdx[p] = hIdx[q]; p = q; }
+  hKey[p] = k; hIdx[p] = i;
+}
+function hpop() {
+  const top = hIdx[0]; hs--;
+  if (hs > 0) {
+    const k = hKey[hs], i = hIdx[hs]; let p = 0;
+    for (;;) {
+      let c = 2 * p + 1; if (c >= hs) break;
+      if (c + 1 < hs && hKey[c + 1] < hKey[c]) c++;
+      if (hKey[c] >= k) break;
+      hKey[p] = hKey[c]; hIdx[p] = hIdx[c]; p = c;
+    }
+    hKey[p] = k; hIdx[p] = i;
+  }
+  return top;
+}
+function regOpen(r) { return r.open && !(r.broken > G.clock); }
+function computeField(fi) {
+  const f = fields[fi]; f.fill(INF);
+  const pass = fi === F_EXIT ? passOut : passIn;
+  hs = 0;
+  const seed = (x, y) => { if (x < 0 || y < 0 || x >= GW || y >= GH) return; const i = idx(x, y); if (!pass[i] || f[i] === 0) return; f[i] = 0; hpush(i, 0); };
+  if (fi < 5) {
+    for (const s of shelves) {
+      if (s.cat !== fi || s.stock <= 0) continue;
+      for (let x = s.x; x < s.x + s.w; x++) { seed(x, s.y - 1); seed(x, s.y + s.h); }
+      for (let y = s.y; y < s.y + s.h; y++) { seed(s.x - 1, y); seed(s.x + s.w, y); }
+    }
+  } else if (fi === F_PAY) {
+    for (const r of regs) if (regOpen(r)) seed(r.px, r.py);
+  } else {
+    for (let i = 0; i < N; i++) if (base[i] === DOOR_OUT) seed(i % GW, (i / GW) | 0);
+  }
+  while (hs > 0) {
+    const k = hKey[0]; const i = hpop();
+    if (k > f[i]) continue;
+    const x = i % GW, y = (i / GW) | 0;
+    for (let d = 0; d < 8; d++) {
+      const nx = x + DX[d], ny = y + DY[d];
+      if (nx < 0 || ny < 0 || nx >= GW || ny >= GH) continue;
+      const j = ny * GW + nx;
+      if (!pass[j]) continue;
+      const diag = d >= 4;
+      if (diag && (!pass[y * GW + nx] || !pass[ny * GW + x])) continue;
+      const nk = k + (diag ? 1.4142 : 1);
+      if (nk < f[j]) { f[j] = nk; hpush(j, nk); }
+    }
+  }
+  dirty[fi] = false;
+}
+
+// ---------- spawning ----------
+function catStock(c) { let s = 0; for (const sh of shelves) if (sh.cat === c) s += sh.stock; return s; }
+function pickDesire() {
+  const ws = CATS.map((c, i) => {
+    let w = c.w; if (i === 0) w = 1 + 4 * G.disc;
+    if (G.flash && G.flash.cat === i) w *= 5;
+    return w;
+  });
+  let tot = ws.reduce((a, b) => a + b, 0), r = Math.random() * tot;
+  for (let i = 0; i < ws.length; i++) { r -= ws[i]; if (r <= 0) return i; }
+  return 0;
+}
+function spawn() {
+  if (!free.length) return;
+  let x, y, tries = 0;
+  do { x = (3 + Math.random() * 94) * C; y = (GH - 1.2 + Math.random() * 0.9) * C; tries++; }
+  while (phys[idx((x / C) | 0, (y / C) | 0)] && tries < 10);
+  if (tries >= 10) return;
+  const i = free.pop();
+  ax[i] = x; ay[i] = y; avx[i] = 0; avy[i] = -20;
+  ast[i] = S_SHOP; ades[i] = pickDesire(); acol[i] = (Math.random() * PAL.length) | 0;
+  atim[i] = 0; acrush[i] = 0; aval[i] = 0; aang[i] = 0; areg[i] = -1; adown[i] = 0;
+  aspd[i] = 32 + Math.random() * 16; if (ades[i] === 0) aspd[i] *= 1.12;
+  if (i >= hi) hi = i + 1;
+  aliveCount++;
+}
+function despawn(i) { ast[i] = S_FREE; free.push(i); aliveCount--; }
+function spawnRate() {
+  const mult = (0.35 + 1.5 * G.disc) * CR.crowd;
+  if (G.phase === 'prep') return 7.5 * mult;
+  const h = (G.clock - 300) / 60;
+  let b = h < 1 ? 5.2 : h < 3 ? 3.6 : h < 5 ? 2.9 : 2.5;
+  if (h > 8) b *= 1 + 0.18 * (h - 8);
+  let r = b * mult;
+  if (G.flash && G.flash.until > G.clock) r *= 1.3;
+  if (G.burstUntil > G.clock) r += 8;
+  return r;
+}
+
+// ---------- events ----------
+function runEvent(kind) {
+  if (kind === 'flash') {
+    const c = 1 + ((Math.random() * 4) | 0);
+    G.flash = { cat: c, until: G.clock + 30 };
+    toast(`Flash sale on ${CATS[c].name.toLowerCase()} for 30 minutes`);
+    logLine(`** FLASH SALE ${CATS[c].name.toUpperCase()} **`, '', 'ev');
+  } else if (kind === 'influencer') {
+    G.burstUntil = G.clock + 14;
+    toast('Somebody is livestreaming from the parking lot');
+    logLine('** LIVESTREAM IN LOT **', '', 'ev');
+  } else if (kind === 'truck') {
+    for (const s of shelves) if (s.pallet) s.stock = s.max;
+    dirty[0] = true; G.tvAlert = 0;
+    toast('Truck at the dock. TV pallets restocked free');
+    logLine('TRUCK: 36 TVS RECEIVED', '$0.00', 'ev');
+  } else if (kind === 'jam') {
+    const open = regs.filter(r => regOpen(r));
+    if (open.length > 1) {
+      const r = open[(Math.random() * open.length) | 0];
+      r.broken = G.clock + 40;
+      toast(`Card reader down on lane ${regs.indexOf(r) + 1} for 40 minutes`, true);
+      logLine(`LANE ${regs.indexOf(r) + 1} CARD READER DOWN`, '', 'bad');
+    } else runEvent('influencer');
+  }
+}
+
+// ---------- simulation step ----------
+function step(dt) {
+  G.simT += dt;
+  G.clock += dt * (G.phase === 'prep' ? 1 : 2);
+  if (G.phase === 'prep' && G.clock >= 300) openDoors();
+  if (G.phase === 'open') {
+    if (!G.endless && G.clock >= 780) { endGame(true); return; }
+    if (G.clock >= G.nextEvent) {
+      runEvent(G.events.length ? G.events.shift() : ['flash', 'influencer', 'truck', 'jam'][(Math.random() * 4) | 0]);
+      G.nextEvent = G.clock + (G.endless ? 60 : 70 + Math.random() * 15);
+    }
+    G.rushT = Math.max(0, G.rushT - dt);
+    if (G.clock >= G.aggFlush) { flushSales(); G.aggFlush = G.clock + 20; }
+  }
+  if (G.doorsOpen && G.doorAnim < 1) G.doorAnim = Math.min(1, G.doorAnim + dt * 1.5);
+
+  const mask = regs.map(r => regOpen(r) ? 1 : 0).join('');
+  if (mask !== G.lastRegMask) { G.lastRegMask = mask; dirty[F_PAY] = true; }
+  for (let f = 0; f < 7; f++) if (dirty[f]) computeField(f);
+
+  if (aliveCount < 2300) {
+    G.spawnAcc += spawnRate() * dt;
+    while (G.spawnAcc >= 1) { spawn(); G.spawnAcc -= 1; }
+  }
+
+  const outsideY = (STORE_BOTTOM + 2) * C;
+  const rushMul = G.rushT > 0 ? 1.2 : 1;
+  for (let i = 0; i < hi; i++) {
+    const s = ast[i]; if (!s) continue;
+    apx[i] = ax[i]; apy[i] = ay[i]; apress[i] = 0;
+    if (s === S_DOWN) { avx[i] = 0; avy[i] = 0; adown[i] += dt; continue; }
+    let tx = 0, ty = 0;
+    if (s === S_GRAB) {
+      atim[i] -= dt; if (atim[i] <= 0) { ast[i] = S_PAY; }
+    } else if (s === S_PAYING) {
+      const r = regs[areg[i]];
+      ax[i] += ((r.px + 0.5) * C - ax[i]) * 0.15; ay[i] += ((r.py + 0.5) * C - ay[i]) * 0.15;
+      atim[i] -= dt;
+      if (atim[i] <= 0) finishPay(i, r);
+    } else {
+      const fi = s === S_SHOP ? ades[i] : s === S_PAY ? F_PAY : F_EXIT;
+      const f = fields[fi], pass = fi === F_EXIT ? passOut : passIn;
+      let cx = (ax[i] / C) | 0, cy = (ay[i] / C) | 0;
+      if (cx < 0) cx = 0; else if (cx >= GW) cx = GW - 1;
+      if (cy < 0) cy = 0; else if (cy >= GH) cy = GH - 1;
+      const ci = cy * GW + cx, d0 = f[ci];
+      let move = true;
+      if (s === S_SHOP && d0 === 0) { tryGrab(i, cx, cy); move = false; }
+      else if (s === S_PAY && d0 <= 1.5) { if (tryPay(i, cx, cy) || d0 === 0) move = false; }
+      else if (s === S_LEAVE && d0 === 0) { despawn(i); continue; }
+      if (move) {
+        let best = d0, bx = -1, by = -1;
+        for (let d = 0; d < 8; d++) {
+          const nx = cx + DX[d], ny = cy + DY[d];
+          if (nx < 0 || ny < 0 || nx >= GW || ny >= GH) continue;
+          const v = f[ny * GW + nx];
+          if (v < best) {
+            if (d >= 4 && (!pass[cy * GW + nx] || !pass[ny * GW + cx])) continue;
+            best = v; bx = nx; by = ny;
+          }
+        }
+        if (bx >= 0) { tx = (bx + 0.5) * C - ax[i]; ty = (by + 0.5) * C - ay[i]; }
+        else if (best >= INF) {
+          if (s === S_SHOP) lostShopper(i);
+        }
+      }
+    }
+    // speed
+    let sp = aspd[i] * rushMul;
+    if (aang[i]) sp *= 1.25;
+    if (!G.doorsOpen && ay[i] > outsideY - C) sp *= CR.wait;
+    let calm = false;
+    for (let g = 0; g < guards.length; g++) {
+      const gd = guards[g], ddx = ax[i] - gd.x, ddy = ay[i] - gd.y;
+      if (ddx * ddx + ddy * ddy < 40 * 40) { calm = true; break; }
+    }
+    if (calm) sp *= 0.55;
+    let vx = 0, vy = 0;
+    const tl = Math.hypot(tx, ty);
+    if (tl > 0.01) { vx = tx / tl * sp; vy = ty / tl * sp; }
+    const k = Math.min(1, dt * 6);
+    avx[i] += (vx - avx[i]) * k; avy[i] += (vy - avy[i]) * k;
+    ax[i] += avx[i] * dt; ay[i] += avy[i] * dt;
+    acrush[i] = calm ? -Math.abs(acrush[i]) : Math.abs(acrush[i]); // sign marks calm for this step
+  }
+
+  collide();
+
+  // crush + velocity from actual displacement
+  for (let i = 0; i < hi; i++) {
+    const s = ast[i]; if (!s || s === S_DOWN) continue;
+    const calm = acrush[i] < 0 || Object.is(acrush[i], -0);
+    let c = Math.abs(acrush[i]);
+    const p = apress[i];
+    const thr = calm ? CR.thrCalm : CR.thr;
+    if (p > thr) c += (p - thr) * dt * (calm ? CR.rate * 0.4 : CR.rate);
+    else c = Math.max(0, c - dt * 0.7);
+    acrush[i] = c;
+    if (c >= 1) { knockDown(i); continue; }
+    let vx = (ax[i] - apx[i]) / dt, vy = (ay[i] - apy[i]) / dt;
+    const vl = Math.hypot(vx, vy);
+    if (vl > 90) { vx *= 90 / vl; vy *= 90 / vl; }
+    avx[i] = vx; avy[i] = vy;
+  }
+
+  // guards revive
+  for (const g of guards) {
+    if (g.rev >= 0) {
+      const j = g.rev;
+      if (ast[j] !== S_DOWN || Math.hypot(ax[j] - g.x, ay[j] - g.y) > 34) { g.rev = -1; g.revT = 0; continue; }
+      g.revT += dt;
+      if (g.revT >= 3) { ast[j] = S_LEAVE; acrush[j] = 0; aang[j] = 0; g.rev = -1; g.revT = 0; }
+    } else {
+      let bestD = 34 * 34, bj = -1;
+      for (let j = 0; j < hi; j++) {
+        if (ast[j] !== S_DOWN) continue;
+        const dd = (ax[j] - g.x) ** 2 + (ay[j] - g.y) ** 2;
+        if (dd < bestD && !guards.some(o => o !== g && o.rev === j)) { bestD = dd; bj = j; }
+      }
+      if (bj >= 0) { g.rev = bj; g.revT = 0; }
+    }
+  }
+
+  for (const r of regs) if (r.busy >= 0 && ast[r.busy] !== S_PAYING) r.busy = -1;
+  for (let i = G.floats.length - 1; i >= 0; i--) { const f = G.floats[i]; f.t += dt; f.y -= dt * 14; if (f.t > 1.4) G.floats.splice(i, 1); }
+  for (let i = G.rings.length - 1; i >= 0; i--) { const r = G.rings[i]; r.t += dt; if (r.t > 1.2) G.rings.splice(i, 1); }
+  G.saleSnd = Math.max(0, G.saleSnd - dt);
+}
+
+function collide() {
+  cnt.fill(0);
+  for (let i = 0; i < hi; i++) {
+    if (!ast[i]) continue;
+    let cx = (ax[i] / C) | 0, cy = (ay[i] / C) | 0;
+    if (cx < 0) cx = 0; else if (cx >= GW) cx = GW - 1;
+    if (cy < 0) cy = 0; else if (cy >= GH) cy = GH - 1;
+    const c = cy * GW + cx; acell[i] = c; cnt[c + 1]++;
+  }
+  for (let c = 0; c < N; c++) cnt[c + 1] += cnt[c];
+  fillPos.set(cnt);
+  for (let i = 0; i < hi; i++) if (ast[i]) order[fillPos[acell[i]]++] = i;
+
+  for (let iter = 0; iter < 1; iter++) {
+    const measure = true;
+    for (let i = 0; i < hi; i++) {
+      const si = ast[i]; if (!si) continue;
+      const c = acell[i], cx = c % GW, cy = (c / GW) | 0;
+      const wi = si === S_DOWN ? 0 : (si === S_PAYING || si === S_GRAB) ? 0.3 : aang[i] ? 0.6 : 1;
+      for (let yy = cy - 1; yy <= cy + 1; yy++) {
+        if (yy < 0 || yy >= GH) continue;
+        for (let xx = cx - 1; xx <= cx + 1; xx++) {
+          if (xx < 0 || xx >= GW) continue;
+          const cc = yy * GW + xx;
+          for (let k = cnt[cc], e = cnt[cc + 1]; k < e; k++) {
+            const j = order[k]; if (j <= i) continue;
+            const sj = ast[j]; if (!sj) continue;
+            let dx = ax[j] - ax[i], dy = ay[j] - ay[i];
+            const d2 = dx * dx + dy * dy;
+            if (d2 >= D2) continue;
+            let d = Math.sqrt(d2);
+            if (d < 1e-4) { dx = Math.random() - 0.5; dy = Math.random() - 0.5; d = Math.hypot(dx, dy); }
+            const ov = D - d, nx = dx / d, ny = dy / d;
+            const wj = sj === S_DOWN ? 0 : (sj === S_PAYING || sj === S_GRAB) ? 0.3 : aang[j] ? 0.6 : 1;
+            const tw = wi + wj;
+            if (tw > 0) {
+              const mi = ov * wi / tw * CR.soft, mj = ov * wj / tw * CR.soft;
+              ax[i] -= nx * mi; ay[i] -= ny * mi; ax[j] += nx * mj; ay[j] += ny * mj;
+            }
+            if (measure) { const p = ov / D; apress[i] += p; apress[j] += p; }
+          }
+        }
+      }
+    }
+  }
+  // guards + walls
+  for (let i = 0; i < hi; i++) {
+    const s = ast[i]; if (!s || s === S_DOWN) continue;
+    for (let g = 0; g < guards.length; g++) {
+      const gd = guards[g]; let dx = ax[i] - gd.x, dy = ay[i] - gd.y;
+      const d2 = dx * dx + dy * dy, rr = 6 + R;
+      if (d2 < rr * rr) {
+        const d = Math.sqrt(d2) || 0.01, ov = rr - d;
+        ax[i] += dx / d * ov; ay[i] += dy / d * ov; apress[i] += ov / D * 0.5;
+      }
+    }
+    if (ax[i] < R) ax[i] = R; else if (ax[i] > WW - R) ax[i] = WW - R;
+    if (ay[i] < R) ay[i] = R; else if (ay[i] > WH - R) { ay[i] = WH - R; }
+    const cx = (ax[i] / C) | 0, cy = (ay[i] / C) | 0;
+    for (let yy = cy - 1; yy <= cy + 1; yy++) {
+      if (yy < 0 || yy >= GH) continue;
+      for (let xx = cx - 1; xx <= cx + 1; xx++) {
+        if (xx < 0 || xx >= GW || !phys[yy * GW + xx]) continue;
+        const x0 = xx * C, y0 = yy * C;
+        const qx = Math.max(x0, Math.min(ax[i], x0 + C)), qy = Math.max(y0, Math.min(ay[i], y0 + C));
+        let dx = ax[i] - qx, dy = ay[i] - qy; const d2 = dx * dx + dy * dy;
+        if (d2 >= R * R) continue;
+        if (d2 < 1e-6) {
+          // centre inside the cell: push out along the shortest axis
+          const l = ax[i] - x0, r = x0 + C - ax[i], t = ay[i] - y0, b = y0 + C - ay[i];
+          const m = Math.min(l, r, t, b);
+          if (m === l) ax[i] = x0 - R; else if (m === r) ax[i] = x0 + C + R; else if (m === t) ay[i] = y0 - R; else ay[i] = y0 + C + R;
+          apress[i] += 0.5;
+        } else {
+          const d = Math.sqrt(d2), ov = R - d;
+          ax[i] += dx / d * ov; ay[i] += dy / d * ov;
+          apress[i] += ov / R * 0.55;
+        }
+      }
+    }
+  }
+}
+
+function tryGrab(i, cx, cy) {
+  const want = ades[i];
+  for (let d = 0; d < 8; d++) {
+    const nx = cx + DX[d], ny = cy + DY[d];
+    if (nx < 0 || ny < 0 || nx >= GW || ny >= GH) continue;
+    const si = shelfAt[ny * GW + nx];
+    if (si < 0) continue;
+    const s = shelves[si];
+    if (s.cat !== want || s.stock <= 0) continue;
+    s.stock--;
+    if (s.stock === 0) dirty[want] = true;
+    aval[i] = Math.round(CATS[want].price * (1 - G.disc));
+    ast[i] = S_GRAB; atim[i] = 0.45 + Math.random() * 0.3;
+    if (want === 0) {
+      const left = catStock(0);
+      if (left === 1 && G.tvAlert < 1) { G.tvAlert = 1; toast('One TV left', true); }
+      if (left === 0 && G.tvAlert < 2) { G.tvAlert = 2; toast('TVs sold out. The TV crowd is angry', true); logLine('TVS SOLD OUT', '', 'bad'); }
+    }
+    return;
+  }
+  dirty[want] = true;
+}
+function lostShopper(i) {
+  const instock = [];
+  for (let c = 0; c < CATS.length; c++) if (c !== ades[i] && catStock(c) > 0) instock.push(c);
+  aang[i] = 1;
+  if (instock.length && Math.random() < 0.6) ades[i] = instock[(Math.random() * instock.length) | 0];
+  else ast[i] = S_LEAVE;
+}
+const PAY_TIME = 1.0;
+function tryPay(i, cx, cy) {
+  for (let r = 0; r < regs.length; r++) {
+    const g = regs[r];
+    if (Math.abs(g.px - cx) > 1 || Math.abs(g.py - cy) > 1) continue;
+    if (regOpen(g) && g.busy < 0) { g.busy = i; areg[i] = r; ast[i] = S_PAYING; atim[i] = PAY_TIME; return true; }
+  }
+  return false;
+}
+function finishPay(i, r) {
+  G.money += aval[i]; G.revenue += aval[i]; G.served++;
+  r.busy = -1; ast[i] = S_LEAVE; aang[i] = 0;
+  const c = ades[i];
+  if (c === 0) logLine(CATS[0].sku, money2(aval[i]));
+  else { G.agg[c][0]++; G.agg[c][1] += aval[i]; }
+  if (Math.random() < 0.3 || aval[i] >= 250) G.floats.push({ x: (r.px + 1) * C, y: r.py * C, txt: '+$' + aval[i], col: '#1d7a3c', t: 0 });
+  if (G.saleSnd <= 0) { tone(1318, 0.09, 'triangle', 0.025); G.saleSnd = 0.35; }
+}
+function knockDown(i) {
+  if (ast[i] === S_PAYING && areg[i] >= 0 && regs[areg[i]].busy === i) regs[areg[i]].busy = -1;
+  ast[i] = S_DOWN; adown[i] = 0; avx[i] = 0; avy[i] = 0;
+  G.trampled++;
+  G.rings.push({ x: ax[i], y: ay[i], t: 0 });
+  tone(150, 0.22, 'square', 0.06, 55);
+  boardEl.classList.add('hit'); clearTimeout(boardEl._t); boardEl._t = setTimeout(() => boardEl.classList.remove('hit'), 300);
+  const zn = zoneName(ax[i], ay[i]), top = G.tape[0], tm = fmtClock(G.clock);
+  if (top && top.zone === zn && top.at === tm) { top.left = `INCIDENTS #${top.first}-${G.trampled} ${zn}`; G.tapeDirty = true; }
+  else { logLine(`INCIDENT #${G.trampled} ${zn}`, '', 'bad'); Object.assign(G.tape[0], { zone: zn, at: tm, first: G.trampled }); }
+  if (G.trampled >= TRAMPLE_LIMIT) endGame(false);
+}
+function openDoors() {
+  if (G.doorsOpen) return;
+  G.doorsOpen = true; G.phase = 'open';
+  logLine('DOORS OPENED', fmtClock(G.clock), 'ev');
+  G.openedAt = Math.min(G.clock, 300);
+  G.clock = 300; G.rushT = 25; G.nextEvent = 350; G.aggFlush = 320;
+  rebuildGrids();
+  tone(220, 0.7, 'sawtooth', 0.04, 90);
+  toast('Doors are open. Here they come');
+  refreshHUD(true);
+}
+function endGame(won) {
+  G.phase = 'over';
+  flushSales();
+  const profit = G.money - START_CASH;
+  const stamp = $('stamp');
+  let lead;
+  if (won) {
+    $('endTitle').textContent = 'End of shift report';
+    $('endSub').textContent = 'Store #0417 · Black Friday · filed by night crew';
+    stamp.textContent = 'SURVIVED'; stamp.className = 'stamp ok';
+    lead = G.trampled === 0 ? 'Not one person went down. Corporate wants to know how.' : `The doors stayed open until 1:00 PM. ${G.trampled} people went down on your watch.`;
+  } else {
+    $('endTitle').textContent = 'Notice of closure';
+    $('endSub').textContent = 'Office of the fire marshal · store #0417';
+    stamp.textContent = 'CLOSED'; stamp.className = 'stamp closed';
+    lead = G.endless
+      ? `You ran overtime until ${fmtClock(G.clock)} before the fire marshal pulled the plug.`
+      : `${TRAMPLE_LIMIT} people trampled. The store is closed for the rest of the day.`;
+  }
+  $('endLead').textContent = lead;
+  $('eTime').textContent = fmtClock(G.clock);
+  $('eTr').textContent = G.trampled;
+  $('eProfit').textContent = money(profit);
+  $('eServed').textContent = G.served;
+  let grade = 'F';
+  if (won || G.endless) {
+    grade = G.trampled === 0 ? 'A+' : G.trampled < 10 ? 'A' : G.trampled < 25 ? 'B' : G.trampled < 50 ? 'C' : 'D';
+    if (profit < 0 && grade !== 'D') grade = grade === 'A+' ? 'A' : String.fromCharCode(grade.charCodeAt(0) + 1);
+  }
+  $('eGrade').textContent = grade;
+  $('endless').hidden = !won;
+  logLine(won ? 'SHIFT END' : 'CLOSED BY FIRE MARSHAL', fmtClock(G.clock), won ? 'ev' : 'bad');
+  ovEnd.hidden = false;
+  refreshHUD(true);
+}
+
+// ---------- tools ----------
+function cellAt(wx, wy) { return [Math.floor(wx / C), Math.floor(wy / C)]; }
+function canRail(x, y) {
+  if (x < 0 || y < 0 || x >= GW || y >= GH) return false;
+  const i = idx(x, y), b = base[i];
+  if (!(b === FLOOR || b === LOT) || bar[i] || shelfAt[i] >= 0 || regAt[i] >= 0) return false;
+  for (const r of regs) if (r.px === x && r.py === y) return false;
+  return true;
+}
+function paintRail(x, y) {
+  if (!canRail(x, y)) return;
+  if (G.money < RAIL_COST) { noCash(); return; }
+  bar[idx(x, y)] = 1; phys[idx(x, y)] = 1; G.money -= RAIL_COST; G.spent += RAIL_COST; G.painted = true; G.railStroke++;
+}
+function eraseRail(x, y) {
+  if (x < 0 || y < 0 || x >= GW || y >= GH) return;
+  const i = idx(x, y); if (!bar[i]) return;
+  bar[i] = 0; phys[i] = 0; G.money += RAIL_COST / 2; G.spent -= RAIL_COST / 2; G.painted = true; G.railStroke--;
+}
+function lineCells(x0, y0, x1, y1, fn) {
+  const dx = Math.abs(x1 - x0), dy = -Math.abs(y1 - y0), sx = x0 < x1 ? 1 : -1, sy = y0 < y1 ? 1 : -1;
+  let err = dx + dy;
+  for (;;) { fn(x0, y0); if (x0 === x1 && y0 === y1) break; const e2 = 2 * err; if (e2 >= dy) { err += dy; x0 += sx; } if (e2 <= dx) { err += dx; y0 += sy; } }
+}
+function hitGuard(wx, wy) { for (let g = guards.length - 1; g >= 0; g--) if (Math.hypot(guards[g].x - wx, guards[g].y - wy) < 12) return g; return -1; }
+function hitShelf(wx, wy, pad = 4) {
+  for (let s = shelves.length - 1; s >= 0; s--) { const sh = shelves[s];
+    if (wx >= sh.x * C - pad && wx <= (sh.x + sh.w) * C + pad && wy >= sh.y * C - pad && wy <= (sh.y + sh.h) * C + pad) return s; }
+  return -1;
+}
+function hitReg(wx, wy) {
+  for (let r = 0; r < regs.length; r++) { const g = regs[r];
+    if (wx >= g.x * C - 6 && wx <= (g.x + g.w) * C + 6 && wy >= g.y * C - 6 && wy <= (g.y + g.h) * C + 6) return r; }
+  return -1;
+}
+function guardSpotOk(wx, wy) {
+  const [x, y] = cellAt(wx, wy);
+  if (x < 1 || y < 1 || x >= GW - 1 || y >= GH - 1) return false;
+  return !phys[idx(x, y)];
+}
+function validPallet(si, gx, gy) {
+  const s = shelves[si];
+  for (let y = gy - 1; y <= gy + s.h; y++) for (let x = gx - 1; x <= gx + s.w; x++) {
+    const inner = x >= gx && x < gx + s.w && y >= gy && y < gy + s.h;
+    if (x < 2 || x > 97 || y < 2 || y > 62) { if (inner) return false; else continue; }
+    const i = idx(x, y);
+    if (inner) {
+      if (base[i] !== FLOOR || bar[i] || regAt[i] >= 0) return false;
+      if (shelfAt[i] >= 0 && shelfAt[i] !== si) return false;
+    } else if (shelfAt[i] >= 0 && shelfAt[i] !== si && shelves[shelfAt[i]].pallet) return false;
+  }
+  return true;
+}
+function restock(si) {
+  const s = shelves[si], miss = s.max - s.stock;
+  if (miss <= 0) { floatAt(s, 'Full', '#9aa1b8'); return; }
+  const unit = Math.round(CATS[s.cat].price * 0.35);
+  const n = Math.min(miss, Math.floor(G.money / unit));
+  if (n <= 0) { noCash(); return; }
+  s.stock += n; G.money -= n * unit; G.spent += n * unit; dirty[s.cat] = true;
+  if (s.cat === 0 && catStock(0) > 1) G.tvAlert = 0;
+  floatAt(s, `-$${n * unit}`, '#b0170e');
+  logLine(`RESTOCK ${n} ${CATS[s.cat].name.toUpperCase()}`, '-' + money2(n * unit));
+}
+function floatAt(s, txt, col) { G.floats.push({ x: (s.x + s.w / 2) * C, y: s.y * C, txt, col, t: 0 }); }
+function toggleReg(ri) {
+  const r = regs[ri];
+  if (!r.open) {
+    if (G.money < CASHIER_COST) { noCash(); return; }
+    G.money -= CASHIER_COST; G.spent += CASHIER_COST; r.open = true;
+    G.floats.push({ x: (r.x + 1) * C, y: r.y * C, txt: `-$${CASHIER_COST}`, col: '#b0170e', t: 0 });
+    logLine(`CASHIER LANE ${ri + 1}`, '-' + money2(CASHIER_COST));
+  } else {
+    if (regs.filter(q => q.open).length <= 1) { toast('Keep at least one lane open', true); return; }
+    r.open = false;
+    logLine(`LANE ${ri + 1} CLOSED`);
+  }
+}
+let lastNoCash = 0;
+function noCash() { const n = performance.now(); if (n - lastNoCash > 1500) { lastNoCash = n; toast('Not enough cash in the drawer', true); } }
+
+const HINTS = {
+  rail: 'Drag on the floor or the lot to put up queue rail. People walk around it, so you can build lines.',
+  guard: 'Click to post a guard. Everyone near a guard slows down, and guards help trampled people up. Drag one to move it. Each guard costs $150 more than the last.',
+  erase: 'Click a guard to send them home, or drag over rail to take it down. You get half back.',
+  manage: `Click a shelf to restock it at 35% of the ticket price. Click a register to put a cashier on it ($${CASHIER_COST}) or close it.`,
+};
+function setTool(t) {
+  G.tool = t;
+  document.querySelectorAll('.key[data-tool]').forEach(b => b.setAttribute('aria-pressed', b.dataset.tool === t ? 'true' : 'false'));
+  updateHint();
+}
+function updateHint() {
+  let h = HINTS[G.tool];
+  if (G.phase === 'prep') h = 'Doors are still locked, so you can drag the TV pallets (the flashing ones) anywhere. ' + h;
+  if (hintEl.textContent !== h) hintEl.textContent = h;
+}
+
+// ---------- input ----------
+const stage = document.getElementById('stage');
+const cv = document.getElementById('cv'), ctx = cv.getContext('2d');
+let cw = 0, chh = 0, dpr = 1, sc = 1, ox = 0, oy = 0;
+function toWorld(e) { const r = cv.getBoundingClientRect(); return [(e.clientX - r.left - ox) / sc, (e.clientY - r.top - oy) / sc]; }
+cv.addEventListener('pointerdown', e => {
+  if (!G || G.phase === 'over' || !ovTitle.hidden) return;
+  cv.setPointerCapture(e.pointerId);
+  const [wx, wy] = toWorld(e);
+  G.hover = [wx, wy];
+  if (G.phase === 'prep') {
+    const si = hitShelf(wx, wy, 2);
+    if (si >= 0 && shelves[si].pallet) {
+      const s = shelves[si];
+      G.drag = { kind: 'pallet', si, offX: wx - s.x * C, offY: wy - s.y * C, gx: s.x, gy: s.y, ok: true };
+      return;
+    }
+  }
+  const [cx, cy] = cellAt(wx, wy);
+  if (G.tool === 'rail') { G.painting = { mode: 'rail', lx: cx, ly: cy }; paintRail(cx, cy); }
+  else if (G.tool === 'erase') {
+    const g = hitGuard(wx, wy);
+    if (g >= 0) {
+      guards.splice(g, 1);
+      const back = Math.round(guardCost() / 2);
+      G.money += back; G.spent -= back;
+      logLine('GUARD SENT HOME', '+' + money2(back));
+      return;
+    }
+    G.painting = { mode: 'erase', lx: cx, ly: cy }; eraseRail(cx, cy);
+  } else if (G.tool === 'guard') {
+    const g = hitGuard(wx, wy);
+    if (g >= 0) { G.drag = { kind: 'guard', g }; return; }
+    if (!guardSpotOk(wx, wy)) return;
+    const cost = guardCost();
+    if (G.money < cost) { noCash(); return; }
+    G.money -= cost; G.spent += cost;
+    guards.push({ x: wx, y: wy, rev: -1, revT: 0 });
+    logLine(`GUARD #${guards.length} ${zoneName(wx, wy)}`, '-' + money2(cost));
+  } else if (G.tool === 'manage') {
+    const ri = hitReg(wx, wy);
+    if (ri >= 0) { toggleReg(ri); return; }
+    const si = hitShelf(wx, wy);
+    if (si >= 0) restock(si);
+  }
+});
+cv.addEventListener('pointermove', e => {
+  if (!G) return;
+  const [wx, wy] = toWorld(e);
+  G.hover = [wx, wy];
+  if (G.drag && G.drag.kind === 'pallet') {
+    const s = shelves[G.drag.si];
+    G.drag.gx = Math.round((wx - G.drag.offX) / C); G.drag.gy = Math.round((wy - G.drag.offY) / C);
+    G.drag.ok = validPallet(G.drag.si, G.drag.gx, G.drag.gy);
+  } else if (G.drag && G.drag.kind === 'guard') {
+    const g = guards[G.drag.g]; if (g && guardSpotOk(wx, wy)) { g.x = wx; g.y = wy; g.rev = -1; }
+  } else if (G.painting) {
+    const [cx, cy] = cellAt(wx, wy);
+    const p = G.painting;
+    lineCells(p.lx, p.ly, cx, cy, p.mode === 'rail' ? paintRail : eraseRail);
+    p.lx = cx; p.ly = cy;
+  }
+});
+function endPointer() {
+  if (!G) return;
+  if (G.drag && G.drag.kind === 'pallet') {
+    const d = G.drag, s = shelves[d.si];
+    if (d.ok && (d.gx !== s.x || d.gy !== s.y) && G.phase === 'prep') { s.x = d.gx; s.y = d.gy; rebuildGrids(); }
+  }
+  if (G.painted) {
+    G.painted = false; rebuildGrids();
+    const n = G.railStroke; G.railStroke = 0;
+    if (n > 0) logLine(`QUEUE RAIL x${n}`, '-' + money2(n * RAIL_COST));
+    else if (n < 0) logLine(`RAIL REMOVED x${-n}`, '+' + money2(-n * RAIL_COST / 2));
+  }
+  G.drag = null; G.painting = null;
+}
+cv.addEventListener('pointerup', endPointer);
+cv.addEventListener('pointercancel', endPointer);
+cv.addEventListener('pointerleave', () => { if (G && !G.painting && !G.drag) G.hover = null; });
+
+// ---------- rendering ----------
+const staticCv = document.createElement('canvas');
+staticCv.width = WW * 2; staticCv.height = WH * 2;
+const sctx = staticCv.getContext('2d');
+function seeded(seed) { return () => { seed |= 0; seed = seed + 0x6D2B79F5 | 0; let t = Math.imul(seed ^ seed >>> 15, 1 | seed); t = t + Math.imul(t ^ t >>> 7, 61 | t) ^ t; return ((t ^ t >>> 14) >>> 0) / 4294967296; }; }
+const SIGN = '"Barlow Condensed", "Arial Narrow", sans-serif';
+const LOT_Y = (STORE_BOTTOM + 2) * C;
+const LAMPS = [[24 * C, LOT_Y + 19 * C], [76 * C, LOT_Y + 19 * C], [50 * C, LOT_Y + 41 * C]];
+// how dark the lot is: full night until 6:20 AM, sunrise done by 7:20 AM
+function nightness() { return Math.max(0, Math.min(1, (440 - G.clock) / 60)); }
+function drawLotLight() {
+  const n = nightness();
+  if (n <= 0) return;
+  ctx.fillStyle = `rgba(8,12,28,${0.55 * n})`;
+  ctx.fillRect(0, LOT_Y + 4 * C, WW, WH - LOT_Y - 4 * C);
+  ctx.save();
+  ctx.globalCompositeOperation = 'lighter';
+  for (const [lx, ly] of LAMPS) {
+    const gr = ctx.createRadialGradient(lx, ly, 4, lx, ly, 150);
+    gr.addColorStop(0, `rgba(255,170,80,${0.22 * n})`); gr.addColorStop(1, 'rgba(255,170,80,0)');
+    ctx.fillStyle = gr; ctx.fillRect(lx - 150, ly - 150, 300, 300);
+  }
+  // light spilling out of the storefront onto the sidewalk
+  const sp = ctx.createLinearGradient(0, STORE_BOTTOM * C, 0, LOT_Y + 14 * C);
+  sp.addColorStop(0, `rgba(220,235,255,${0.16 * n})`); sp.addColorStop(1, 'rgba(220,235,255,0)');
+  ctx.fillStyle = sp; ctx.fillRect(0, STORE_BOTTOM * C, WW, LOT_Y + 14 * C - STORE_BOTTOM * C);
+  ctx.restore();
+}
+function drawStatic() {
+  const g = sctx, rnd = seeded(417);
+  g.setTransform(2, 0, 0, 2, 0, 0);
+  const lotY = (STORE_BOTTOM + 2) * C;
+  // asphalt, worn and speckled
+  g.fillStyle = '#2c2e31'; g.fillRect(0, 0, WW, WH);
+  for (let k = 0; k < 5000; k++) {
+    const x = rnd() * WW, y = lotY + rnd() * (WH - lotY), l = rnd() < 0.5;
+    g.fillStyle = l ? `rgba(255,255,255,${0.03 + rnd() * 0.05})` : `rgba(0,0,0,${0.08 + rnd() * 0.1})`;
+    g.fillRect(x, y, 1 + rnd() * 1.5, 1 + rnd() * 1.5);
+  }
+  for (let k = 0; k < 7; k++) {
+    g.fillStyle = 'rgba(0,0,0,.12)';
+    g.beginPath(); g.ellipse(20 + rnd() * (WW - 40), lotY + 50 + rnd() * (WH - lotY - 70), 6 + rnd() * 12, 4 + rnd() * 8, rnd() * 3, 0, 7); g.fill();
+  }
+  // sodium lamp pools
+  const lamps = LAMPS;
+  // sidewalk with expansion joints and a red fire-lane curb
+  g.fillStyle = '#8f918c'; g.fillRect(0, lotY, WW, 4 * C);
+  g.fillStyle = 'rgba(0,0,0,.18)';
+  for (let x = 0; x < WW; x += 6 * C) g.fillRect(x, lotY, 1, 4 * C);
+  g.fillRect(0, lotY + 4 * C - 1.5, WW, 1.5);
+  g.fillStyle = '#b3261c'; g.fillRect(30 * C, lotY + 4 * C - 2.5, 40 * C, 2.5);
+  g.fillStyle = 'rgba(240,240,232,.55)'; g.font = `600 13px ${SIGN}`; g.textAlign = 'center'; g.textBaseline = 'middle';
+  g.fillText('FIRE LANE   NO PARKING', 50 * C, lotY + 6 * C);
+  // parking stalls, slightly faded paint
+  for (const row of [lotY + 8 * C, lotY + 30 * C]) {
+    for (let x = 4 * C; x <= WW - 4 * C; x += 4 * C) {
+      g.fillStyle = `rgba(236,236,226,${0.32 + rnd() * 0.2})`;
+      g.fillRect(x - 0.6, row, 1.2, 9 * C);
+    }
+    g.fillStyle = 'rgba(236,236,226,.4)'; g.fillRect(4 * C, row + 9 * C - 0.6, WW - 8 * C, 1.2);
+  }
+  // parked cars
+  const carCols = ['#7d1f1a', '#c9ccd0', '#1f3554', '#2b2b2b', '#5f6a4d', '#e8e6df', '#3d4a5c', '#8a6b2e'];
+  CARS.forEach(([cx, cy], k) => {
+    const x = cx * C + 1.5, y = cy * C + 2, w = 3 * C - 3, h = 6 * C - 4, col = carCols[k % carCols.length];
+    g.fillStyle = 'rgba(0,0,0,.35)'; roundRect(g, x + 2, y + 3, w, h, 5); g.fill();
+    g.fillStyle = col; roundRect(g, x, y, w, h, 5); g.fill();
+    g.fillStyle = 'rgba(160,190,210,.75)'; roundRect(g, x + 2.5, y + 9, w - 5, 6, 2); g.fill();
+    g.fillStyle = 'rgba(160,190,210,.55)'; roundRect(g, x + 2.5, y + h - 11, w - 5, 4, 2); g.fill();
+    g.fillStyle = 'rgba(0,0,0,.18)'; roundRect(g, x + 3, y + 16, w - 6, h - 28, 2); g.fill();
+  });
+  for (const [lx, ly] of lamps) {
+    g.fillStyle = '#5b5e62'; g.beginPath(); g.arc(lx, ly, 4, 0, 7); g.fill();
+    g.fillStyle = '#ffd9a0'; g.beginPath(); g.arc(lx, ly, 1.8, 0, 7); g.fill();
+  }
+
+  // store floor: 32px vinyl tiles with a darker racetrack aisle
+  for (let ty = 2; ty < STORE_BOTTOM; ty += 4) for (let tx = 2; tx < 98; tx += 4) {
+    const race = (tx >= 38 && tx < 62) || (ty >= 54 && ty < 62) || ty < 10;
+    const v = (rnd() - 0.5) * 6;
+    const b = race ? 214 + v : 230 + v;
+    g.fillStyle = `rgb(${b | 0},${(b + 1) | 0},${(b - 4) | 0})`;
+    g.fillRect(tx * C, ty * C, 4 * C, 4 * C);
+    if (!race && rnd() < 0.04) { g.fillStyle = 'rgba(70,90,120,.10)'; g.fillRect(tx * C, ty * C, 4 * C, 4 * C); }
+  }
+  g.strokeStyle = 'rgba(0,0,0,.07)'; g.lineWidth = 1;
+  for (let x = 2; x <= 98; x += 4) { g.beginPath(); g.moveTo(x * C + 0.5, 2 * C); g.lineTo(x * C + 0.5, STORE_BOTTOM * C); g.stroke(); }
+  for (let y = 2; y <= STORE_BOTTOM; y += 4) { g.beginPath(); g.moveTo(2 * C, y * C + 0.5); g.lineTo(98 * C, y * C + 0.5); g.stroke(); }
+  // entrance mats
+  g.fillStyle = '#4a4d52'; g.fillRect(41 * C, 80 * C, 18 * C, 7 * C);
+  g.fillStyle = 'rgba(255,255,255,.06)'; for (let y = 80 * C + 2; y < 87 * C; y += 3) g.fillRect(41 * C + 2, y, 18 * C - 4, 1);
+  for (const ex of [6, 86]) { g.fillStyle = '#4a4d52'; g.fillRect(ex * C, 83 * C, 8 * C, 4 * C); }
+  // walls
+  for (let y = 0; y < GH; y++) for (let x = 0; x < GW; x++) {
+    if (base[idx(x, y)] === WALL) { g.fillStyle = '#55585c'; g.fillRect(x * C, y * C, C, C); }
+  }
+  g.fillStyle = '#6a6d71'; g.fillRect(0, 0, WW, 2); g.fillRect(0, STORE_BOTTOM * C, WW, 2);
+  // exit doors (glass) with green signs
+  for (const ex of [6, 86]) {
+    g.fillStyle = 'rgba(170,210,226,.75)'; g.fillRect(ex * C, STORE_BOTTOM * C + 3, 8 * C, 2 * C - 6);
+    g.fillStyle = '#35383c'; g.fillRect(ex * C + 4 * C - 0.5, STORE_BOTTOM * C + 3, 1, 2 * C - 6);
+    g.fillStyle = '#1b8a43'; g.fillRect(ex * C + 2 * C, (STORE_BOTTOM - 2) * C, 4 * C, 9);
+    g.fillStyle = '#fff'; g.font = `600 9px ${SIGN}`; g.fillText('EXIT', ex * C + 4 * C, (STORE_BOTTOM - 2) * C + 5);
+  }
+  // storefront lettering
+  g.fillStyle = '#e0362a'; g.font = `italic 800 15px ${SIGN}`;
+  g.fillText('DOORBUSTER', 26 * C, (STORE_BOTTOM + 1) * C + 1); g.fillText('DOORBUSTER', 74 * C, (STORE_BOTTOM + 1) * C + 1);
+  // stockroom doors at the back
+  g.fillStyle = '#7a7d80'; g.fillRect(46 * C, 0, 8 * C, 2 * C);
+  g.fillStyle = 'rgba(0,0,0,.35)'; g.fillRect(50 * C - 0.5, 2, 1, 2 * C - 2);
+  g.fillStyle = '#7a7d80'; g.font = `600 8px ${SIGN}`; g.fillText('STOCKROOM', 50 * C, 3 * C + 3);
+  // hanging aisle signs
+  const hang = (txt, x, y) => {
+    g.font = `600 10px ${SIGN}`;
+    const w = g.measureText(txt).width + 10;
+    g.fillStyle = 'rgba(0,0,0,.15)'; g.fillRect(x - w / 2 + 2, y - 6 + 2, w, 12);
+    g.fillStyle = '#1f3d8a'; g.fillRect(x - w / 2, y - 6, w, 12);
+    g.fillStyle = '#fff'; g.fillText(txt, x, y + 0.5);
+  };
+  hang('TOYS', 22 * C, 7 * C); hang('LAPTOPS', 78 * C, 7 * C);
+  hang('HEADPHONES', 22 * C, 32.5 * C); hang('CONSOLES', 78 * C, 32.5 * C);
+  hang('CHECKOUT', 50 * C, 61 * C);
+  // gondola shelving
+  for (const s of shelves) {
+    if (s.pallet) continue;
+    const x = s.x * C, y = s.y * C, w = s.w * C, h = s.h * C;
+    g.fillStyle = 'rgba(0,0,0,.16)'; g.fillRect(x + 2, y + 2, w, h);
+    g.fillStyle = '#8d939b'; g.fillRect(x, y, w, h);
+    g.fillStyle = '#6f757d'; g.fillRect(x + w / 2 - 0.5, y, 1, h);
+    g.fillStyle = '#c8261c'; g.fillRect(x, y - 2, w, 2); g.fillRect(x, y + h, w, 2);
+  }
+  G.tStatic = false;
+}
+function roundRect(g, x, y, w, h, r) {
+  g.beginPath(); g.moveTo(x + r, y); g.arcTo(x + w, y, x + w, y + h, r); g.arcTo(x + w, y + h, x, y + h, r);
+  g.arcTo(x, y + h, x, y, r); g.arcTo(x, y, x + w, y, r); g.closePath();
+}
+if (document.fonts && document.fonts.ready) document.fonts.ready.then(() => { if (G) G.tStatic = true; });
+
+function resize() {
+  const r = stage.getBoundingClientRect();
+  dpr = Math.min(2, window.devicePixelRatio || 1);
+  cw = r.width; chh = r.height;
+  cv.width = Math.max(1, Math.round(cw * dpr)); cv.height = Math.max(1, Math.round(chh * dpr));
+  cv.style.width = cw + 'px'; cv.style.height = chh + 'px';
+  sc = Math.min(cw / WW, chh / WH); ox = (cw - WW * sc) / 2; oy = (chh - WH * sc) / 2;
+  const cam = stage.querySelector('.cam');
+  if (cam) { cam.style.left = (ox + 8) + 'px'; cam.style.top = (oy + 6) + 'px'; }
+}
+new ResizeObserver(resize).observe(stage);
+
+const buckets = PAL.map(() => []);
+function render() {
+  if (G.tStatic) drawStatic();
+  ctx.setTransform(1, 0, 0, 1, 0, 0);
+  ctx.fillStyle = '#17191c'; ctx.fillRect(0, 0, cv.width, cv.height);
+  ctx.setTransform(sc * dpr, 0, 0, sc * dpr, ox * dpr, oy * dpr);
+  ctx.imageSmoothingEnabled = true;
+  ctx.drawImage(staticCv, 0, 0, WW, WH);
+  drawLotLight();
+
+  /// shelves stock
+  for (let si = 0; si < shelves.length; si++) {
+    const s = shelves[si], col = CATS[s.cat].color;
+    if (s.pallet) {
+      if (G.drag && G.drag.kind === 'pallet' && G.drag.si === si) continue;
+      drawPallet(s, s.x, s.y, 1);
+      continue;
+    }
+    // boxes face both aisles, so stock sits on either side of the gondola spine
+    const slot = (s.h * C - 2) / Math.ceil(s.max / 2);
+    const hw = s.w * C / 2;
+    for (let k = 0; k < s.stock; k++) {
+      const side = k & 1, row = k >> 1;
+      const bx = s.x * C + (side ? hw + 0.5 : 1), by = s.y * C + 1 + row * slot + 0.4;
+      ctx.fillStyle = col; ctx.fillRect(bx, by, hw - 1.5, slot - 1);
+      ctx.fillStyle = 'rgba(0,0,0,.18)'; ctx.fillRect(bx, by + slot - 2, hw - 1.5, 1);
+    }
+    if (s.stock === 0) {
+      ctx.fillStyle = '#fff'; ctx.fillRect(s.x * C - 1, s.y * C + s.h * C / 2 - 5, s.w * C + 2, 10);
+      ctx.fillStyle = '#c8261c'; ctx.font = `700 7px ${SIGN}`; ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+      ctx.fillText('OUT', s.x * C + s.w * C / 2, s.y * C + s.h * C / 2 + 0.5);
+    }
+  }
+  // registers: counter, belt, screen and lane light
+  for (let ri = 0; ri < regs.length; ri++) {
+    const r = regs[ri], open = regOpen(r), x = r.x * C, y = r.y * C, w = r.w * C, h = r.h * C;
+    ctx.fillStyle = 'rgba(0,0,0,.18)'; ctx.fillRect(x + 2, y + 2, w, h);
+    ctx.fillStyle = open ? '#dcdcd4' : '#9a9c97'; ctx.fillRect(x, y, w, h);
+    ctx.fillStyle = '#26282b'; ctx.fillRect(x + 2, y + 2, w - 4, h - 14);
+    ctx.fillStyle = open ? '#3b3e42' : '#555'; ctx.fillRect(x + 3, y + h - 10, w - 6, 5);
+    ctx.fillStyle = r.broken > G.clock ? '#e0261b' : open ? '#2fbf5b' : '#5a5c5f';
+    ctx.fillRect(x + w / 2 - 3, y - 5, 6, 4);
+    ctx.fillStyle = '#fff'; ctx.font = `700 6px ${SIGN}`; ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+    ctx.fillText(String(ri + 1), x + w / 2, y - 3);
+    if (r.busy >= 0) {
+      const t = 1 - Math.max(0, atim[r.busy]) / PAY_TIME;
+      ctx.fillStyle = '#58f0c2'; ctx.fillRect(x + 3, y + h - 10, (w - 6) * t, 5);
+    }
+  }
+  // queue rail: stanchion posts with a yellow belt
+  ctx.fillStyle = '#e3b100';
+  for (let y = 0; y < GH; y++) for (let x = 0; x < GW; x++) {
+    if (!bar[y * GW + x]) continue;
+    const px = x * C, py = y * C;
+    if (x + 1 < GW && bar[y * GW + x + 1]) ctx.fillRect(px + 4, py + 3.2, C, 1.6);
+    if (y + 1 < GH && bar[(y + 1) * GW + x]) ctx.fillRect(px + 3.2, py + 4, 1.6, C);
+    if (x + 1 < GW && y + 1 < GH && bar[(y + 1) * GW + x + 1] && !bar[y * GW + x + 1] && !bar[(y + 1) * GW + x]) { ctx.save(); ctx.translate(px + 4, py + 4); ctx.rotate(0.785); ctx.fillRect(0, -0.8, C * 1.41, 1.6); ctx.restore(); }
+    if (x - 1 >= 0 && y + 1 < GH && bar[(y + 1) * GW + x - 1] && !bar[y * GW + x - 1] && !bar[(y + 1) * GW + x]) { ctx.save(); ctx.translate(px + 4, py + 4); ctx.rotate(2.356); ctx.fillRect(0, -0.8, C * 1.41, 1.6); ctx.restore(); }
+  }
+  ctx.fillStyle = '#c9ccd1'; ctx.beginPath();
+  for (let y = 0; y < GH; y++) for (let x = 0; x < GW; x++) {
+    if (!bar[y * GW + x]) continue;
+    ctx.moveTo(x * C + 6, y * C + 4); ctx.arc(x * C + 4, y * C + 4, 2, 0, 6.2832);
+  }
+  ctx.fill();
+  ctx.fillStyle = '#4b4e52'; ctx.beginPath();
+  for (let y = 0; y < GH; y++) for (let x = 0; x < GW; x++) {
+    if (!bar[y * GW + x]) continue;
+    ctx.moveTo(x * C + 4.9, y * C + 4); ctx.arc(x * C + 4, y * C + 4, 0.9, 0, 6.2832);
+  }
+  ctx.fill();
+  // sliding glass doors
+  {
+    const x0 = 42 * C, x1 = 58 * C, y0 = STORE_BOTTOM * C + 3, h = 2 * C - 6, half = (x1 - x0) / 2;
+    const shut = 1 - G.doorAnim;
+    ctx.fillStyle = '#35383c'; ctx.fillRect(x0 - 2, y0 - 1, 2, h + 2); ctx.fillRect(x1, y0 - 1, 2, h + 2);
+    ctx.fillStyle = 'rgba(170,210,226,.8)';
+    ctx.fillRect(x0, y0, half * shut, h); ctx.fillRect(x1 - half * shut, y0, half * shut, h);
+    ctx.fillStyle = '#35383c';
+    if (shut > 0) { ctx.fillRect(x0 + half * shut - 1, y0, 1, h); ctx.fillRect(x1 - half * shut, y0, 1, h); }
+    if (shut > 0.99) {
+      ctx.fillStyle = '#c8261c'; ctx.fillRect(x0 + half - 13, y0 + h / 2 - 3.5, 26, 7);
+      ctx.fillStyle = '#fff'; ctx.font = `700 6.5px ${SIGN}`; ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+      ctx.fillText('CLOSED', x0 + half, y0 + h / 2 + 0.3);
+    }
+  }
+
+  // people: shirt (shoulders) plus a head seen from above
+  for (const b of buckets) b.length = 0;
+  const warn = [], down = [], carry = [];
+  for (let i = 0; i < hi; i++) {
+    const s = ast[i]; if (!s) continue;
+    if (s === S_DOWN) { down.push(i); continue; }
+    if (acrush[i] > 0.3) warn.push(i); else buckets[acol[i]].push(i);
+    if (s === S_PAY || s === S_PAYING || s === S_GRAB) carry.push(i);
+  }
+  const blob = (arr, r) => { ctx.beginPath(); for (const i of arr) { ctx.moveTo(ax[i] + r, ay[i]); ctx.arc(ax[i], ay[i], r, 0, 6.2832); } ctx.fill(); };
+  // crush zones glow red under the crowd so trouble shows before anyone falls
+  if (warn.length) { ctx.fillStyle = 'rgba(255,50,20,.07)'; blob(warn, 11); ctx.fillStyle = 'rgba(255,50,20,.08)'; blob(warn, 6); }
+  for (let b = 0; b < buckets.length; b++) { if (buckets[b].length) { ctx.fillStyle = PAL[b]; blob(buckets[b], R); } }
+  if (warn.length) { ctx.fillStyle = WARN; blob(warn, R); }
+  if (carry.length) {
+    ctx.fillStyle = '#f4f1e6';
+    for (const i of carry) ctx.fillRect(ax[i] + 1.2, ay[i] + 0.6, 2.6, 2.6);
+  }
+  for (let hc = 0; hc < HAIR.length; hc++) {
+    ctx.fillStyle = HAIR[hc]; ctx.beginPath();
+    for (let i = hc; i < hi; i += HAIR.length) {
+      const s = ast[i]; if (!s || s === S_DOWN) continue;
+      const vl = Math.hypot(avx[i], avy[i]) || 1;
+      const hx = ax[i] + avx[i] / vl * 0.6, hy = ay[i] + avy[i] / vl * 0.6;
+      ctx.moveTo(hx + 1.55, hy); ctx.arc(hx, hy, 1.55, 0, 6.2832);
+    }
+    ctx.fill();
+  }
+  if (down.length) {
+    // lying flat: a longer shape, in red
+    ctx.fillStyle = DOWNC; ctx.beginPath();
+    for (const i of down) { const a = (i * 2.399) % 3.1416; ctx.moveTo(ax[i] + Math.cos(a) * 4.4, ay[i] + Math.sin(a) * 4.4); ctx.ellipse(ax[i], ay[i], 4.4, 2.6, a, 0, 6.2832); }
+    ctx.fill();
+    ctx.fillStyle = '#5a120d'; ctx.beginPath();
+    for (const i of down) { const a = (i * 2.399) % 3.1416; const hx = ax[i] + Math.cos(a) * 3.2, hy = ay[i] + Math.sin(a) * 3.2; ctx.moveTo(hx + 1.5, hy); ctx.arc(hx, hy, 1.5, 0, 6.2832); }
+    ctx.fill();
+  }
+  for (const r of G.rings) {
+    const t = r.t / 1.2;
+    ctx.strokeStyle = `rgba(224,38,27,${1 - t})`; ctx.lineWidth = 1.6;
+    ctx.beginPath(); ctx.arc(r.x, r.y, 5 + t * 20, 0, 6.2832); ctx.stroke();
+  }
+  // guards in navy with a high-vis vest stripe
+  for (const g of guards) {
+    ctx.fillStyle = 'rgba(36,99,201,.08)'; ctx.beginPath(); ctx.arc(g.x, g.y, 40, 0, 6.2832); ctx.fill();
+    ctx.setLineDash([3, 3]); ctx.strokeStyle = 'rgba(36,99,201,.55)'; ctx.lineWidth = 1; ctx.stroke(); ctx.setLineDash([]);
+  }
+  for (const g of guards) {
+    ctx.fillStyle = 'rgba(0,0,0,.25)'; ctx.beginPath(); ctx.arc(g.x + 1, g.y + 1.2, 5.5, 0, 6.2832); ctx.fill();
+    ctx.fillStyle = '#1d2f5c'; ctx.beginPath(); ctx.arc(g.x, g.y, 5.5, 0, 6.2832); ctx.fill();
+    ctx.fillStyle = '#d6f53a'; ctx.fillRect(g.x - 5, g.y - 1, 10, 2);
+    ctx.fillStyle = '#111'; ctx.beginPath(); ctx.arc(g.x, g.y, 2.4, 0, 6.2832); ctx.fill();
+    if (g.rev >= 0) {
+      ctx.strokeStyle = '#1d7a3c'; ctx.lineWidth = 2;
+      ctx.beginPath(); ctx.arc(ax[g.rev], ay[g.rev], 7, -1.5708, -1.5708 + 6.2832 * (g.revT / 3)); ctx.stroke();
+    }
+  }
+  // floats
+  ctx.textAlign = 'center'; ctx.textBaseline = 'middle'; ctx.font = `700 11px ${SIGN}`;
+  ctx.lineJoin = 'round';
+  for (const f of G.floats) {
+    ctx.globalAlpha = Math.max(0, 1 - f.t / 1.4);
+    ctx.strokeStyle = '#fff'; ctx.lineWidth = 3; ctx.strokeText(f.txt, f.x, f.y);
+    ctx.fillStyle = f.col; ctx.fillText(f.txt, f.x, f.y);
+  }
+  ctx.globalAlpha = 1;
+  // previews
+  if (G.drag && G.drag.kind === 'pallet') {
+    const s = shelves[G.drag.si];
+    ctx.fillStyle = G.drag.ok ? 'rgba(95,211,138,.25)' : 'rgba(255,59,48,.3)';
+    ctx.fillRect(G.drag.gx * C - 2, G.drag.gy * C - 2, s.w * C + 4, s.h * C + 4);
+    drawPallet(s, G.drag.gx, G.drag.gy, 0.85);
+  } else if (G.hover && G.phase !== 'over' && ovTitle.hidden) {
+    const [wx, wy] = G.hover;
+    if (G.tool === 'rail') {
+      const [x, y] = cellAt(wx, wy);
+      ctx.strokeStyle = canRail(x, y) ? 'rgba(255,201,60,.9)' : 'rgba(255,59,48,.8)'; ctx.lineWidth = 1;
+      ctx.strokeRect(x * C + 0.5, y * C + 0.5, C - 1, C - 1);
+    } else if (G.tool === 'guard' && hitGuard(wx, wy) < 0) {
+      ctx.strokeStyle = guardSpotOk(wx, wy) ? 'rgba(74,168,255,.8)' : 'rgba(255,59,48,.8)'; ctx.lineWidth = 1;
+      ctx.beginPath(); ctx.arc(wx, wy, 40, 0, 6.2832); ctx.stroke();
+      ctx.beginPath(); ctx.arc(wx, wy, 6, 0, 6.2832); ctx.stroke();
+    } else if (G.tool === 'manage') {
+      const ri = hitReg(wx, wy), si = ri < 0 ? hitShelf(wx, wy) : -1;
+      ctx.strokeStyle = 'rgba(255,201,60,.95)'; ctx.lineWidth = 1.5;
+      if (ri >= 0) { const r = regs[ri]; ctx.strokeRect(r.x * C - 2, r.y * C - 2, r.w * C + 4, r.h * C + 4); }
+      else if (si >= 0) { const s = shelves[si]; ctx.strokeRect(s.x * C - 2, s.y * C - 2, s.w * C + 4, s.h * C + 4); }
+    }
+  }
+  if (G.phase === 'prep') {
+    // pulse the pallets so players notice they can move them
+    const a = 0.35 + 0.35 * Math.sin(performance.now() / 300);
+    ctx.strokeStyle = `rgba(255,201,60,${a})`; ctx.lineWidth = 1.5;
+    for (const s of shelves) if (s.pallet && !(G.drag && G.drag.si === shelves.indexOf(s))) ctx.strokeRect(s.x * C - 3, s.y * C - 3, s.w * C + 6, s.h * C + 6);
+  }
+}
+function drawPallet(s, gx, gy, alpha) {
+  ctx.globalAlpha = alpha;
+  const x = gx * C, y = gy * C, w = s.w * C, h = s.h * C;
+  ctx.fillStyle = 'rgba(0,0,0,.2)'; ctx.fillRect(x + 2, y + 2, w, h); ctx.fillStyle = '#a7774a'; ctx.fillRect(x, y, w, h);
+  ctx.fillStyle = '#8a5f37'; for (let k = 0; k < 4; k++) ctx.fillRect(x, y + k * 8 + 3, w, 1.5);
+  const cols = 3, rows = 4, cw2 = (w - 4) / cols, ch2 = (h - 4) / rows;
+  for (let k = 0; k < s.stock; k++) {
+    const c = k % cols, r = (k / cols) | 0;
+    const bx = x + 2 + c * cw2, by = y + 2 + r * ch2;
+    ctx.fillStyle = '#b8895a'; ctx.fillRect(bx + 0.4, by + 0.4, cw2 - 0.8, ch2 - 0.8);
+    ctx.fillStyle = '#1b2733'; ctx.fillRect(bx + 1.6, by + 1.6, cw2 - 3.2, ch2 - 4);
+    ctx.fillStyle = '#4aa3d8'; ctx.fillRect(bx + 2.2, by + 2.2, cw2 - 4.4, 1);
+  }
+  if (s.stock === 0) {
+    ctx.fillStyle = '#c8261c'; ctx.fillRect(x, y + h / 2 - 4, w, 8);
+    ctx.fillStyle = '#fff'; ctx.font = `700 6.5px ${SIGN}`; ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+    ctx.fillText('SOLD OUT', x + w / 2, y + h / 2 + 0.3);
+  }
+  ctx.globalAlpha = 1;
+}
+
+// ---------- HUD ----------
+const $ = id => document.getElementById(id);
+const boardEl = $('board'), hintEl = $('hint'), discEl = $('disc'), ovTitle = $('ovTitle'), ovEnd = $('ovEnd');
+const toastEl = $('toast');
+let toastTimer = 0;
+function toast(msg, bad) {
+  toastEl.textContent = msg; toastEl.className = 'pa' + (bad ? ' bad' : ''); toastEl.hidden = false;
+  clearTimeout(toastTimer); toastTimer = setTimeout(() => { toastEl.hidden = true; }, 3600);
+}
+function fmtClock(m) {
+  m = Math.floor(m); const h24 = Math.floor(m / 60) % 24, mm = m % 60;
+  const h = h24 % 12 === 0 ? 12 : h24 % 12;
+  return `${h}:${String(mm).padStart(2, '0')} ${h24 < 12 ? 'AM' : 'PM'}`;
+}
+function money(v) { v = Math.round(v); return (v < 0 ? '-$' : '$') + Math.abs(v).toLocaleString('en-US'); }
+function money2(v) { return '$' + Math.abs(v).toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 }); }
+function esc(s) { return String(s).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c])); }
+const setText = (id, t) => { const e = $(id); if (e.textContent !== t) e.textContent = t; };
+let hudT = 0;
+function refreshHUD(force) {
+  const now = performance.now();
+  if (!force && now - hudT < 150) return;
+  hudT = now;
+  setText('clock', fmtClock(G.clock));
+  setText('phase', G.phase === 'prep' ? 'DOORS 5:00' : G.phase === 'over' ? 'CLOSED' : G.endless ? 'OVERTIME' : 'CLOSE 1:00');
+  setText('cash', money(G.money));
+  const digits = String(Math.min(999, G.trampled)).padStart(3, '0');
+  const cells = $('flip').children;
+  for (let k = 0; k < 3; k++) if (cells[k].textContent !== digits[k]) cells[k].textContent = digits[k];
+  setText('tSales', money2(G.revenue));
+  setText('tSpent', money2(Math.max(0, G.spent)));
+  setText('tProfit', (G.money < START_CASH ? '-' : '') + money2(G.money - START_CASH));
+  setText('tServed', String(G.served));
+  let inside = 0;
+  const yIn = STORE_BOTTOM * C;
+  for (let i = 0; i < hi; i++) if (ast[i] && ast[i] !== S_DOWN && ay[i] < yIn) inside++;
+  setText('tInside', String(inside));
+  if (G.tapeDirty) {
+    G.tapeDirty = false;
+    $('tlog').innerHTML = G.tape.map(l => `<div class="tl ${l.cls}"><span><span class="tm">${l.tm}</span>${esc(l.left)}</span><span>${esc(l.right)}</span></div>`).join('');
+  }
+  const ob = $('openBtn');
+  ob.disabled = G.phase !== 'prep';
+  ob.querySelector('b').textContent = G.phase === 'prep' ? 'Open doors' : 'Doors open';
+  ob.querySelector('small').textContent = G.phase === 'prep' ? "don't wait for 5:00" : `since ${fmtClock(G.openedAt || 300)}`;
+  setText('pauseBtn', G.paused ? 'Resume' : 'Pause');
+  setText('speedBtn', `${G.speed}×`);
+  setText('gCost', '$' + guardCost());
+  updateHint();
+}
+
+// ---------- audio ----------
+let actx = null, muted = false;
+function tone(freq, dur, type, vol, slide) {
+  if (!actx || muted) return;
+  try {
+    const t = actx.currentTime, o = actx.createOscillator(), g = actx.createGain();
+    o.type = type; o.frequency.setValueAtTime(freq, t);
+    if (slide) o.frequency.exponentialRampToValueAtTime(slide, t + dur);
+    g.gain.setValueAtTime(vol, t); g.gain.exponentialRampToValueAtTime(0.0001, t + dur);
+    o.connect(g).connect(actx.destination); o.start(t); o.stop(t + dur + 0.02);
+  } catch (e) {}
+}
+
+// ---------- wiring ----------
+document.querySelectorAll('.key[data-tool]').forEach(b => b.addEventListener('click', () => setTool(b.dataset.tool)));
+discEl.addEventListener('input', () => { G.disc = +discEl.value / 100; $('discLbl').textContent = `${discEl.value}% OFF`; });
+$('openBtn').addEventListener('click', () => { if (G.phase === 'prep') openDoors(); });
+$('pauseBtn').addEventListener('click', () => { G.paused = !G.paused; refreshHUD(true); });
+$('speedBtn').addEventListener('click', () => { G.speed = G.speed === 1 ? 2 : G.speed === 2 ? 3 : 1; refreshHUD(true); });
+$('soundBtn').addEventListener('click', e => { muted = !muted; e.currentTarget.textContent = muted ? 'Sound off' : 'Sound on'; });
+$('startBtn').addEventListener('click', () => {
+  try { actx = actx || new (window.AudioContext || window.webkitAudioContext)(); actx.resume(); } catch (e) {}
+  ovTitle.hidden = true; newGame(); setTool(G.tool);
+});
+$('againBtn').addEventListener('click', () => { ovEnd.hidden = true; newGame(); setTool(G.tool); });
+$('endless').addEventListener('click', () => { ovEnd.hidden = true; G.endless = true; G.phase = 'open'; G.nextEvent = G.clock + 30; refreshHUD(true); });
+window.addEventListener('keydown', e => {
+  if (!G || e.target.tagName === 'INPUT' && e.target.type !== 'range') return;
+  const k = e.key.toLowerCase();
+  if (k === '1') setTool('rail'); else if (k === '2') setTool('guard'); else if (k === '3') setTool('erase'); else if (k === '4') setTool('manage');
+  else if (k === ' ') { if (ovTitle.hidden && G.phase !== 'over') { G.paused = !G.paused; refreshHUD(true); } e.preventDefault(); }
+  else if (k === 'f') { G.speed = G.speed === 1 ? 2 : G.speed === 2 ? 3 : 1; refreshHUD(true); }
+  else if (k === 'o' && G.phase === 'prep' && ovTitle.hidden) openDoors();
+});
+
+// ---------- loop ----------
+let last = performance.now(), acc = 0;
+const DT = 1 / 60;
+function frame(now) {
+  const el = Math.min(0.1, (now - last) / 1000); last = now;
+  if (G && ovTitle.hidden && G.phase !== 'over' && !G.paused) {
+    acc += el * G.speed;
+    let n = 0;
+    while (acc >= DT && n < 8) { step(DT); acc -= DT; n++; if (G.phase === 'over') break; }
+    if (n >= 8) acc = 0;
+  }
+  if (G) { render(); refreshHUD(false); }
+  requestAnimationFrame(frame);
+}
+newGame();
+setTool('rail');
+// attract mode: let a crowd gather behind the title card
+for (let i = 0; i < 160; i++) spawn();
+for (let i = 0; i < 240; i++) step(DT);
+G.clock = 260; G.trampled = 0;
+resize();
+requestAnimationFrame(frame);
+})();
+</script>
+</body>
+</html>
